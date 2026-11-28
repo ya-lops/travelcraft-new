@@ -1,0 +1,77 @@
+---
+interface Props {
+  image: string;
+  altText: string;
+  name: string;
+  text: string;
+  metric?: string;
+}
+
+const { image, name, text, altText, metric } = Astro.props;
+---
+
+<div class="service-card" data-cmp="ServiceCard">
+  <div class="_image">
+    <img
+      src={image}
+      alt={altText}
+      width="72"
+      height="72"
+      loading="lazy"
+      referrerpolicy="no-referrer"
+    />
+  </div>
+  <h3 class="_name">{name}</h3>
+  <p class="_text +typo-body">{text}</p>
+  {metric && <p class="_metric +tabular">{metric}</p>}
+</div>
+
+<style>
+  .service-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    justify-items: center;
+    gap: 1.2rem;
+    height: 100%;
+    text-align: center;
+
+    & ._image {
+      width: 76px;
+      height: 76px;
+      margin-bottom: 0.75rem;
+      border-radius: 9999px;
+      overflow: clip;
+      outline: 2px solid var(--color-text-accent);
+      outline-offset: 4px;
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.7);
+
+      & img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+    }
+
+    & ._name {
+      font-family: var(--font-family-fk);
+      color: var(--color-text-white);
+      font-size: clamp(1.45rem, 2vw, 1.85rem);
+      line-height: 1.22;
+      text-wrap: balance;
+    }
+
+    & ._text {
+      font-size: 0.98rem;
+    }
+
+    & ._metric {
+      padding-top: 1rem;
+      margin-top: 0.25rem;
+      width: 100%;
+      border-top: 1px solid var(--color-line);
+      color: var(--color-text-accent);
+      font-size: 0.9rem;
+    }
+  }
+</style>

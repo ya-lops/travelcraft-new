@@ -1,0 +1,84 @@
+---
+import MainLayout from "@/layouts/MainLayout.astro";
+import Hero from "@/components/Hero.astro";
+import Section from "@/components/Section.astro";
+import CatalogExplorer from "@/components/CatalogExplorer.astro";
+import Divider from "@/components/partial/Divider.astro";
+import Banner from "@/components/Banner.astro";
+import Grid from "@/components/Grid.astro";
+import Card from "@/components/partial/Card.astro";
+import TestimonialsCard from "@/components/TestimonialsCard.astro";
+import Faq from "@/components/Faq.astro";
+
+import { getTestimonials, getTours } from "@/data/localized";
+import { getUi, localizeHref, type Locale } from "@/i18n/ui";
+
+interface Props {
+  lang?: Locale;
+}
+
+const { lang = "en" } = Astro.props;
+const t = getUi(lang);
+
+const localizedTours = getTours(lang);
+const catalogTestimonials = getTestimonials(lang).slice(3, 6);
+---
+
+<MainLayout
+  lang={lang}
+  title={t.meta.toursTitle}
+  description={t.meta.toursDescription}
+>
+  <Hero
+    compact
+    subtitle={t.toursPage.heroSubtitle}
+    title={t.toursPage.heroTitle}
+    text={t.toursPage.heroText}
+    imageSrc="/images/bg/nagrand.jpg"
+    imageAlt={t.toursPage.heroAlt}
+  />
+
+  <Section
+    centered
+    title={t.toursPage.catalogTitle}
+    subtitle={t.toursPage.catalogSubtitle}
+  >
+    <CatalogExplorer tours={localizedTours} initialContinent="all" lang={lang} />
+  </Section>
+
+  <Banner
+    title={t.toursPage.bannerTitle}
+    subtitle={t.toursPage.bannerSubtitle}
+    imageSrc="/images/banner/banner1.jpg"
+    ctaLabel={t.toursPage.bannerCta}
+    ctaHref={localizeHref("/specials", lang)}
+  />
+
+  <Section
+    centered
+    title={t.home.testimonialsTitle}
+    subtitle={t.home.testimonialsSubtitle}
+  >
+    <Grid hasBorderedCards columns={3}>
+      {
+        catalogTestimonials.map((item) => (
+          <Card variant="default">
+            <TestimonialsCard
+              image={item.image}
+              name={item.name}
+              role={item.role}
+              route={item.route}
+              text={item.text}
+            />
+          </Card>
+        ))
+      }
+    </Grid>
+  </Section>
+
+  <Divider />
+
+  <Section centered title={t.home.faqTitle} subtitle={t.home.faqSubtitle}>
+    <Faq lang={lang} />
+  </Section>
+</MainLayout>

@@ -1,0 +1,103 @@
+---
+import Button from "@/components/partial/Button.astro";
+
+interface Props {
+  title: string;
+  subtitle: string;
+  imageSrc: string;
+  ctaLabel?: string;
+  ctaHref?: string;
+  openBooking?: boolean;
+}
+
+const {
+  title,
+  subtitle,
+  imageSrc,
+  ctaLabel,
+  ctaHref,
+  openBooking = false,
+} = Astro.props;
+---
+
+<section
+  class="banner relative isolate border-y"
+  style={`--banner-bg: url('${imageSrc}')`}
+  data-cmp="Banner"
+>
+  <div class="_scrim" aria-hidden="true"></div>
+  <div class="+container _inner relative z-10">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div class="flex flex-col gap-2">
+        <p class="_subtitle +typo-subtitle">{subtitle}</p>
+        <h2 class="+typo-h2">{title}</h2>
+      </div>
+
+      {
+        ctaLabel && (
+          <div class="shrink-0">
+            {openBooking ? (
+              <Button variant="primary" size="m" data-book-trigger="">
+                {ctaLabel}
+              </Button>
+            ) : (
+              <Button variant="primary" size="m" href={ctaHref ?? "/tours"}>
+                {ctaLabel}
+              </Button>
+            )}
+          </div>
+        )
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .banner {
+    min-height: clamp(320px, 42vh, 440px);
+    display: flex;
+    align-items: center;
+    padding-block: clamp(4.5rem, 8vw, 6.5rem);
+    background-image: var(--banner-bg);
+    background-size: cover;
+    background-position: 50% 50%;
+    border-color: var(--color-border);
+
+    & ._scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background: linear-gradient(
+        90deg,
+        rgba(12, 8, 6, 0.86) 0%,
+        rgba(12, 8, 6, 0.56) 55%,
+        rgba(12, 8, 6, 0.42) 100%
+      );
+    }
+
+    & ._subtitle {
+      font-size: clamp(1.15rem, 2vw, 1.75rem);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) and (min-width: 1024px) {
+    @supports (animation-timeline: view()) {
+      .banner ._inner {
+        animation: banner-copy-rise linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 30%;
+      }
+
+      @keyframes banner-copy-rise {
+        from {
+          opacity: 0.2;
+          transform: translateY(24px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    }
+  }
+</style>

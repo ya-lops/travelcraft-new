@@ -1,0 +1,531 @@
+---
+import { getTours } from "@/data/localized";
+import { formatDays, getUi, type Locale } from "@/i18n/ui";
+import Button from "@/components/partial/Button.astro";
+
+interface Props {
+  lang?: Locale;
+}
+
+const { lang = "en" } = Astro.props;
+const t = getUi(lang).booking;
+const localizedTours = getTours(lang);
+
+const tourOptions = localizedTours.map((tour) => ({
+  slug: tour.slug,
+  name: tour.name,
+  priceGold: tour.priceGold,
+  durationDays: tour.durationDays,
+  continent: tour.continent,
+}));
+
+const modalConfig = {
+  tours: tourOptions,
+  lang,
+  messages: {
+    defaultExpedition: t.defaultExpedition,
+    errName: t.errName,
+    errEmail: t.errEmail,
+    errDate: t.errDate,
+    defaultFaction: "Neutral",
+    factionLabels: {
+      Neutral: t.factionNeutral,
+      Alliance: t.factionAlliance,
+      Horde: t.factionHorde,
+    },
+  },
+};
+---
+
+<dialog
+  id="booking-dialog"
+  class="booking-dialog"
+  aria-labelledby="booking-dialog-title"
+  x-data={`bookingModal(${JSON.stringify(modalConfig)})`}
+  x-on:travelcraft:book.window="openWith($event.detail)"
+  x-on:click="if ($event.target === $el) close()"
+  data-cmp="BookingDialog"
+>
+  <div class="_frame">
+    <div class="_header flex items-center justify-between gap-4 pb-4 border-b">
+      <div>
+        <p class="+typo-subtitle text-sm">{t.eyebrow}</p>
+        <h2 id="booking-dialog-title" class="+typo-h3">
+          <span x-show="!confirmed">{t.titleReserve}</span>
+          <span x-show="confirmed" x-cloak>{t.titleConfirmed}</span>
+        </h2>
+      </div>
+
+      <button
+        type="button"
+        class="_close inline-flex items-center justify-center"
+        aria-label={t.closeAria}
+        x-on:click="close()"
+      >
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M6 6l12 12M18 6L6 18"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"></path>
+        </svg>
+      </button>
+    </div>
+
+    <div class="pt-5" x-show="!confirmed">
+      <form class="_layout" x-on:submit.prevent="submitBooking()" novalidate>
+        <div class="flex flex-col gap-4">
+          <template x-if="customPackageName">
+            <div class="_package-note p-3.5 text-sm">
+              <div class="flex items-center justify-between gap-2">
+                <strong x-text="customPackageName"></strong>
+                <button
+                  type="button"
+                  class="_link-btn text-xs"
+                  x-on:click="onTourSelectChange()"
+                >
+                  {t.chooseAnother}
+                </button>
+              </div>
+            </div>
+          </template>
+
+          <div class="flex flex-col gap-1.5" x-show="!customPackageName">
+            <label for="bk-tour" class="_label">{t.destinationLabel}</label>
+            <select
+              id="bk-tour"
+              class="+wow-select"
+              x-model="selectedSlug"
+              x-on:change="onTourSelectChange()"
+            >
+              {
+                localizedTours.map((tour) => (
+                  <option value={tour.slug}>
+                    {tour.name} ({tour.continent} ·{" "}
+                    {formatDays(tour.durationDays, lang)})
+                  </option>
+                ))
+              }
+            </select>
+          </div>
+
+          <div class="_two-col">
+            <div class="flex flex-col gap-1.5">
+              <label for="bk-date" class="_label">{t.dateLabel}</label>
+              <input
+                id="bk-date"
+                type="date"
+                class="_field"
+                x-model="departureDate"
+                min="2026-12-01"
+                required
+              />
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label for="bk-guests" class="_label">{t.travelersLabel}</label>
+              <input
+                id="bk-guests"
+                type="number"
+                min="1"
+                max="10"
+                class="_field +tabular"
+                x-model.number="guests"
+              />
+            </div>
+          </div>
+
+          <div class="_two-col">
+            <div class="flex flex-col gap-1.5">
+              <label for="bk-transport" class="_label">{t.transitLabel}</label>
+              <select
+                id="bk-transport"
+                class="+wow-select"
+                x-model="transport"
+              >
+                <option value="zeppelin">{t.transitZeppelin}</option>
+                <option value="gryphon">{t.transitGryphon}</option>
+                <option value="portal">{t.transitPortal}</option>
+              </select>
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label for="bk-inn" class="_label">{t.innLabel}</label>
+              <select id="bk-inn" class="+wow-select" x-model="innTier">
+                <option value="standard">{t.innStandard}</option>
+                <option value="superior">{t.innSuperior}</option>
+                <option value="royal">{t.innRoyal}</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="_two-col">
+            <div class="flex flex-col gap-1.5">
+              <label for="bk-name" class="_label">{t.nameLabel}</label>
+              <input
+                id="bk-name"
+                type="text"
+                class="_field"
+                placeholder={t.namePlaceholder}
+                x-model="characterName"
+                required
+              />
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label for="bk-faction" class="_label">{t.factionLabel}</label>
+              <select id="bk-faction" class="+wow-select" x-model="faction">
+                <option value="Neutral">{t.factionNeutral}</option>
+                <option value="Alliance">{t.factionAlliance}</option>
+                <option value="Horde">{t.factionHorde}</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <label for="bk-email" class="_label">{t.emailLabel}</label>
+            <input
+              id="bk-email"
+              type="email"
+              class="_field"
+              placeholder={t.emailPlaceholder}
+              x-model="email"
+              required
+            />
+          </div>
+
+          <label
+            class="_checkbox flex items-start gap-2.5 text-sm cursor-pointer"
+          >
+            <input type="checkbox" class="mt-1" x-model="insurance" />
+            <span>{t.insuranceText}</span>
+          </label>
+
+          <p
+            class="_error text-sm"
+            x-show="errorMessage"
+            x-text="errorMessage"
+            x-cloak
+            role="alert"
+          >
+          </p>
+        </div>
+
+        <aside class="_summary flex flex-col justify-between gap-5 p-5">
+          <div class="flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="_summary-title">{t.summaryTitle}</h3>
+              <button
+                type="button"
+                class="_link-btn text-xs"
+                popovertarget="booking-policy-popover"
+              >
+                {t.policyBtn}
+              </button>
+            </div>
+
+            <div
+              id="booking-policy-popover"
+              popover="auto"
+              class="_popover p-4 text-sm max-w-xs"
+            >
+              <p class="font-bold mb-1">{t.policyTitle}</p>
+              <p>{t.policyBody}</p>
+            </div>
+
+            <dl class="_lines flex flex-col gap-2 text-sm pt-3 border-t">
+              <div class="flex justify-between gap-2">
+                <dt>{t.lineRoute}</dt>
+                <dd class="text-right" x-text="activeName"></dd>
+              </div>
+              <div class="flex justify-between gap-2">
+                <dt>{t.lineBaseFare}</dt>
+                <dd class="+tabular" x-text="formatGold(basePricePerGuest)">
+                </dd>
+              </div>
+              <div
+                class="flex justify-between gap-2"
+                x-show="transportUpgrade > 0"
+              >
+                <dt>{t.lineTransit}</dt>
+                <dd
+                  class="+tabular"
+                  x-text="`+${formatGold(transportUpgrade)}`"
+                >
+                </dd>
+              </div>
+              <div class="flex justify-between gap-2" x-show="innUpgrade > 0">
+                <dt>{t.lineInn}</dt>
+                <dd class="+tabular" x-text="`+${formatGold(innUpgrade)}`">
+                </dd>
+              </div>
+              <div class="flex justify-between gap-2" x-show="insurance">
+                <dt>{t.lineInsurance}</dt>
+                <dd class="+tabular">{t.lineInsuranceValue}</dd>
+              </div>
+              <div class="flex justify-between gap-2">
+                <dt>{t.lineParty}</dt>
+                <dd
+                  class="+tabular"
+                  x-text={`\`\${guests} ${t.travelerUnit}\``}
+                >
+                </dd>
+              </div>
+              <div
+                class="flex justify-between gap-2 _discount"
+                x-show="hasPartyDiscount"
+                x-cloak
+              >
+                <dt>{t.lineGroupDiscount}</dt>
+                <dd class="+tabular">-10%</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="flex flex-col gap-4 pt-4 border-t _total-block">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-sm">{t.totalGold}</span>
+              <span
+                class="_total +tabular flex items-center gap-1.5 text-2xl font-bold"
+              >
+                <img
+                  src="/images/icon/gold.webp"
+                  alt=""
+                  width="18"
+                  height="18"
+                  class="w-4 h-4 object-contain"
+                />
+                <span x-text="formatGold(totalGold)"></span>
+              </span>
+            </div>
+
+            <Button type="submit" size="m" variant="primary" class="w-full">
+              {t.submitBtn}
+            </Button>
+          </div>
+        </aside>
+      </form>
+    </div>
+
+    <div class="pt-6 flex flex-col gap-5" x-show="confirmed" x-cloak>
+      <div class="_confirmed p-5 flex flex-col gap-4">
+        <div
+          class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b _confirmed-head"
+        >
+          <div>
+            <p class="_label">{t.refLabel}</p>
+            <p class="_ref +tabular text-2xl" x-text="bookingRef"></p>
+          </div>
+          <Button size="s" variant="outline" x-on:click="copyReference()">
+            <span x-text={`copied ? '${t.copied}' : '${t.copyCode}'`}>
+              {t.copyCode}
+            </span>
+          </Button>
+        </div>
+
+        <p class="+typo-body">
+          {t.confirmedPrefix} <strong x-text="activeName"></strong> —{" "}
+          {t.confirmedDeparting}{" "}
+          <strong class="+tabular" x-text="departureDate"></strong> (<span
+            x-text="guests"></span>{" "}
+          {t.travelerUnit}). {t.confirmedDispatched}{" "}
+          <strong x-text="email"></strong>.
+        </p>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <span>
+            {t.settlementPrefix}{" "}
+            <span x-text="factionDisplay"></span>{" "}
+            {t.settlementSuffix}
+          </span>
+          <strong
+            class="_total +tabular text-xl"
+            x-text="formatGold(totalGold)"
+          >
+          </strong>
+        </div>
+      </div>
+
+      <div class="flex justify-end">
+        <Button size="s" variant="primary" x-on:click="close()">
+          {t.doneBtn}
+        </Button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  .booking-dialog {
+    margin: auto;
+    padding: 0;
+    width: min(860px, 94vw);
+    max-height: 90dvh;
+    overflow: visible;
+    border: none;
+    background: transparent;
+    color: var(--color-text-primary);
+    opacity: 1;
+    transform: translateY(0);
+    transition:
+      opacity 180ms var(--ease-out-expo),
+      transform 180ms var(--ease-out-expo),
+      display 180ms allow-discrete;
+
+    &::backdrop {
+      background-color: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(6px);
+    }
+
+    & ._frame {
+      position: relative;
+      max-height: 90dvh;
+      overflow-y: auto;
+      padding: clamp(1.75rem, 3.5vw, 2.5rem);
+      background-color: var(--color-bg-surface-1);
+      background-image:
+        linear-gradient(180deg, rgba(20, 12, 8, 0.82), rgba(14, 9, 6, 0.94)),
+        url("/images/bg/bg-pane-dirt-dark.jpg");
+      border: 2px solid var(--color-border);
+      box-shadow:
+        inset 0 0 0 1px hsla(44, 100%, 49%, 0.28),
+        0 24px 64px rgba(0, 0, 0, 0.85);
+    }
+
+    & ._header,
+    & ._lines,
+    & ._total-block,
+    & ._confirmed-head {
+      border-color: var(--color-line);
+    }
+
+    & ._close {
+      width: 40px;
+      height: 40px;
+      border: 1px solid var(--color-border);
+      background: rgba(0, 0, 0, 0.45);
+      color: var(--color-text-accent);
+      cursor: pointer;
+
+      &:hover {
+        color: var(--color-text-white);
+        border-color: var(--color-text-accent);
+      }
+    }
+
+    & ._layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.95fr);
+      gap: 2rem;
+      align-items: start;
+
+      @media (width < 768px) {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    & ._two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.1rem;
+
+      @media (width < 500px) {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    & ._label {
+      font-size: 0.875rem;
+      color: var(--color-text-accent);
+    }
+
+    & ._field {
+      width: 100%;
+      min-height: 46px;
+      padding: 0.55rem 0.85rem;
+      background: rgba(10, 7, 5, 0.78);
+      border: 1px solid var(--color-border);
+      color: var(--color-text-white);
+      font-size: 0.96rem;
+    }
+
+    & ._package-note,
+    & ._summary,
+    & ._confirmed {
+      background: rgba(0, 0, 0, 0.42);
+      border: 1px solid var(--color-border);
+    }
+
+    & ._summary-title {
+      font-family: var(--font-family-fk);
+      font-size: 1.45rem;
+      color: var(--color-text-white);
+    }
+
+    & ._link-btn {
+      border: none;
+      background: transparent;
+      color: var(--color-text-accent);
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    & ._popover {
+      margin: auto;
+      background-color: var(--color-bg-surface-1);
+      border: 2px solid var(--color-text-accent);
+      color: var(--color-text-primary);
+
+      &::backdrop {
+        background: rgba(0, 0, 0, 0.5);
+      }
+    }
+
+    & ._checkbox {
+      color: var(--color-text-secondary);
+
+      & input {
+        accent-color: var(--color-text-accent);
+      }
+    }
+
+    & ._error {
+      color: #ff7b6b;
+    }
+
+    & ._lines {
+      color: var(--color-text-secondary);
+
+      & dd {
+        color: var(--color-text-white);
+      }
+    }
+
+    & ._discount {
+      color: var(--color-rarity-uncommon);
+
+      & dd {
+        color: var(--color-rarity-uncommon);
+      }
+    }
+
+    & ._total,
+    & ._ref {
+      font-family: var(--font-family-fk);
+      color: var(--color-text-accent);
+    }
+  }
+
+  @starting-style {
+    .booking-dialog[open] {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+</style>

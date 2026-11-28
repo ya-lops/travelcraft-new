@@ -1,0 +1,53 @@
+---
+interface Props {
+  name: string;
+  text: string;
+}
+
+const { name, text } = Astro.props;
+---
+
+<li class="list-item" data-cmp="ListItem">
+  <div class="_icon" aria-hidden="true">
+    <img src="/images/icon/list-bullet.webp" alt="" width="34" height="34" />
+  </div>
+  <div class="_name">{name}</div>
+  <p class="_text +typo-body">{text}</p>
+</li>
+
+<style>
+  .list-item {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    grid-template-areas:
+      "icon name"
+      "icon text";
+    column-gap: 1rem;
+    row-gap: 0.45rem;
+    align-items: start;
+
+    & ._icon {
+      grid-area: icon;
+      padding-top: 0.25rem;
+
+      & img {
+        width: 34px;
+        height: 34px;
+        object-fit: contain;
+      }
+    }
+
+    & ._name {
+      grid-area: name;
+      font-family: var(--font-family-fk);
+      color: var(--color-text-accent);
+      font-size: clamp(1.35rem, 2vw, 1.75rem);
+      line-height: 1.2;
+    }
+
+    & ._text {
+      grid-area: text;
+      color: var(--color-text-primary);
+    }
+  }
+</style>

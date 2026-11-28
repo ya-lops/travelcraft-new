@@ -1,0 +1,42 @@
+---
+interface Props {
+  class?: string;
+}
+
+const { class: className = "" } = Astro.props;
+const rootClasses = ["divider w-full", className].filter(Boolean).join(" ");
+---
+
+<div class={rootClasses} role="separator" aria-hidden="true" data-cmp="Divider"></div>
+
+<style>
+  .divider {
+    height: clamp(44px, 6vw, 68px);
+    margin-block: clamp(1rem, 2.5vw, 2.25rem);
+    background-image: url("/images/borders/divider.webp");
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: min(100%, 1100px) auto;
+  }
+
+  @media (prefers-reduced-motion: no-preference) and (min-width: 1024px) {
+    @supports (animation-timeline: view()) {
+      .divider {
+        animation: divider-unfold linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 28%;
+      }
+
+      @keyframes divider-unfold {
+        from {
+          opacity: 0.15;
+          transform: scaleX(0.86);
+        }
+        to {
+          opacity: 1;
+          transform: scaleX(1);
+        }
+      }
+    }
+  }
+</style>

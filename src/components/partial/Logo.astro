@@ -1,0 +1,58 @@
+---
+interface Props {
+  href?: string;
+}
+
+const { href = "/" } = Astro.props;
+---
+
+<a href={href} class="logo inline-flex items-center whitespace-nowrap shrink-0" data-cmp="Logo">
+  <span class="_icon" aria-hidden="true">
+    <img src="/images/logo/map.jpg" alt="" />
+  </span>
+  <span class="_text">TravelCraft</span>
+</a>
+
+<style>
+  .logo {
+    position: relative;
+    isolation: isolate;
+    text-decoration: none;
+    padding-inline: 0.45rem;
+    padding-block: 0.15rem;
+
+    & ._icon {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 50px;
+      height: 50px;
+      transform: translate(-50%, -50%);
+      border-radius: 9999px;
+      z-index: -1;
+      overflow: clip;
+      filter: brightness(0.55);
+      box-shadow:
+        inset 0 0 16px 4px #000,
+        0 0 16px 6px rgba(0, 0, 0, 0.85);
+
+      & img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+    }
+
+    & ._text {
+      font-family: var(--font-family-lc);
+      font-size: clamp(1.5rem, 2.2vw, 2rem);
+      line-height: 1;
+      letter-spacing: 0.03em;
+      background: linear-gradient(45deg, #ffa800 0%, #f0d7a7 100%);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.85));
+    }
+  }
+</style>

@@ -1,0 +1,182 @@
+---
+import Card from "@/components/partial/Card.astro";
+import Button from "@/components/partial/Button.astro";
+import { getUi, type Locale } from "@/i18n/ui";
+
+interface Props {
+  title?: string;
+  subtitle?: string;
+  lead?: string;
+  lang?: Locale;
+}
+
+const { lang = "en" } = Astro.props;
+const t = getUi(lang).inquiry;
+
+const { title = t.title, subtitle = t.subtitle, lead = t.lead } = Astro.props;
+
+const inquiryConfig = {
+  defaultGroupSize: t.groups[2].value,
+  defaultRegion: t.regions[0].value,
+  errName: t.errName,
+  errEmail: t.errEmail,
+  errMessage: t.errMessage,
+};
+---
+
+<div
+  class="contact-inquiry w-full"
+  x-data={`contactInquiry(${JSON.stringify(inquiryConfig)})`}
+  data-cmp="ContactInquiryForm"
+>
+  <Card variant="default">
+    <div class="flex flex-col gap-6">
+      <div class="flex flex-col gap-2">
+        <p class="+typo-subtitle">{subtitle}</p>
+        <h3 class="+typo-h2">{title}</h3>
+        <p class="+typo-body max-w-2xl">{lead}</p>
+      </div>
+
+      <form
+        class="flex flex-col gap-4"
+        x-show="!submitted"
+        x-on:submit.prevent="submit()"
+        novalidate
+      >
+        <div class="_two-col">
+          <div class="flex flex-col gap-1">
+            <label for="inq-name" class="_label">{t.nameLabel}</label>
+            <input
+              id="inq-name"
+              type="text"
+              class="_field"
+              placeholder={t.namePlaceholder}
+              x-model="name"
+              required
+            />
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <label for="inq-email" class="_label">{t.emailLabel}</label>
+            <input
+              id="inq-email"
+              type="email"
+              class="_field"
+              placeholder={t.emailPlaceholder}
+              x-model="email"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="_two-col">
+          <div class="flex flex-col gap-1.5">
+            <label for="inq-group" class="_label">{t.groupLabel}</label>
+            <select id="inq-group" class="+wow-select" x-model="groupSize">
+              {
+                t.groups.map((item) => (
+                  <option value={item.value}>{item.label}</option>
+                ))
+              }
+            </select>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label for="inq-region" class="_label">{t.regionLabel}</label>
+            <select id="inq-region" class="+wow-select" x-model="region">
+              {
+                t.regions.map((item) => (
+                  <option value={item.value}>{item.label}</option>
+                ))
+              }
+            </select>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-1">
+          <label for="inq-msg" class="_label">{t.notesLabel}</label>
+          <textarea
+            id="inq-msg"
+            rows="4"
+            class="_field"
+            placeholder={t.notesPlaceholder}
+            x-model="message"
+            required></textarea>
+        </div>
+
+        <p class="_error" x-show="error" x-text="error" x-cloak role="alert">
+        </p>
+
+        <div class="flex flex-wrap items-center justify-between gap-4 pt-2">
+          <p class="_note">{t.note}</p>
+          <Button type="submit" size="m" variant="primary">
+            {t.submitBtn}
+          </Button>
+        </div>
+      </form>
+
+      <div
+        class="_success p-5 flex flex-col gap-3"
+        x-show="submitted"
+        x-cloak
+        role="status"
+      >
+        <h4 class="+typo-h3">{t.successTitle}</h4>
+        <p class="+typo-body">
+          {t.successP1} <strong x-text="name"></strong>. {t.successP2}{" "}
+          <strong x-text="groupSize"></strong> {t.successP3}{" "}
+          <strong x-text="email"></strong>.
+        </p>
+        <div>
+          <Button size="s" variant="outline" x-on:click="reset()">
+            {t.anotherBtn}
+          </Button>
+        </div>
+      </div>
+    </div>
+  </Card>
+</div>
+
+<style>
+  .contact-inquiry {
+    & ._two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.35rem;
+
+      @media (width < 640px) {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    & ._label {
+      font-size: 0.875rem;
+      color: var(--color-text-accent);
+    }
+
+    & ._note {
+      font-size: 0.9rem;
+      color: var(--color-text-secondary);
+    }
+
+    & ._field {
+      width: 100%;
+      min-height: 46px;
+      padding: 0.6rem 0.9rem;
+      background: rgba(10, 7, 5, 0.78);
+      border: 1px solid var(--color-border);
+      color: var(--color-text-white);
+      font-size: 0.96rem;
+    }
+
+    & ._error {
+      font-size: 0.9rem;
+      color: #ff7b6b;
+    }
+
+    & ._success {
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid var(--color-text-accent);
+    }
+  }
+</style>

@@ -1,0 +1,368 @@
+---
+import MainLayout from "@/layouts/MainLayout.astro";
+import Hero from "@/components/Hero.astro";
+import Section from "@/components/Section.astro";
+import Grid from "@/components/Grid.astro";
+import Card from "@/components/partial/Card.astro";
+import Button from "@/components/partial/Button.astro";
+import Currency from "@/components/partial/Currency.astro";
+import Divider from "@/components/partial/Divider.astro";
+import List from "@/components/partial/List.astro";
+import ListItem from "@/components/partial/ListItem.astro";
+import TrendTourCard from "@/components/TrendTourCard.astro";
+import TestimonialsCard from "@/components/TestimonialsCard.astro";
+import LocationGallery from "@/components/LocationGallery.astro";
+
+import type { Tour } from "@/data/tours";
+import { getTestimonials, getTours } from "@/data/localized";
+import { localizeDifficulty } from "@/data/ru";
+import { formatDays, formatGold, getUi, type Locale } from "@/i18n/ui";
+
+interface Props {
+  tour: Tour;
+  lang?: Locale;
+}
+
+const { tour, lang = "en" } = Astro.props;
+const t = getUi(lang);
+
+const relatedTours = getTours(lang)
+  .filter((item) => item.slug !== tour.slug)
+  .slice(0, 2);
+const detailTestimonials = getTestimonials(lang).slice(2, 5);
+
+const itineraryHeading =
+  lang === "ru"
+    ? `${t.tourDetail.itineraryTitlePrefix} ${formatDays(tour.durationDays, lang)}`
+    : `${t.tourDetail.itineraryTitlePrefix} ${tour.durationDays}-Day ${t.tourDetail.itineraryTitleSuffix}`;
+---
+
+<MainLayout
+  lang={lang}
+  title={`${tour.name} — ${t.meta.tourTitleSuffix}`}
+  description={tour.summary}
+>
+  <Hero
+    compact
+    subtitle={`${tour.continent} · ${formatDays(tour.durationDays, lang)}`}
+    title={tour.name}
+    text={tour.summary}
+    imageSrc={tour.image}
+    imageAlt={`${tour.name} — ${t.tourCard.landscapeSuffix}`}
+    ctaLabel={`${t.tourDetail.bookPrefix} ${tour.name}`}
+    ctaBookSlug={tour.slug}
+  />
+
+  <Section
+    title={t.tourDetail.historyTitle}
+    subtitle={tour.regionLabel}
+    split
+  >
+    <Fragment slot="end">
+      <div class="flex flex-col gap-6">
+        <Card variant="default">
+          <img
+            src={tour.secondaryImage}
+            alt={`${tour.name} — ${t.tourDetail.historicalAltSuffix}`}
+            loading="lazy"
+          />
+        </Card>
+
+        <Card variant="default">
+          <div class="flex flex-col gap-4">
+            <div
+              class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/15"
+            >
+              <div class="flex items-center gap-2">
+                <span class="text-sm text-white/75">
+                  {t.tourDetail.startsFrom}
+                </span>
+                <Currency value={formatGold(tour.priceGold, lang)} />
+              </div>
+              <span class="text-sm +tabular text-amber-400">
+                {tour.spotsLeft} {t.tourDetail.seatsOpen} · {tour.nextDeparture}
+              </span>
+            </div>
+
+            <div
+              class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-white/80"
+            >
+              <span>{tour.factionSafety}</span>
+              <span aria-hidden="true">·</span>
+              <span>
+                {localizeDifficulty(tour.difficulty, lang)}{" "}
+                {t.tourDetail.paceSuffix}
+              </span>
+              <span aria-hidden="true">·</span>
+              <span class="+tabular">
+                {t.tourDetail.ratingLabel} {tour.rating.toFixed(1)} / 5
+              </span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <Button size="m" variant="primary" data-book-trigger={tour.slug}>
+                {t.tourDetail.reserveSeats}
+              </Button>
+              <Button
+                size="m"
+                variant="outline"
+                data-share-trigger=""
+                data-share-title={`${tour.name} — TravelCraft`}
+                data-copied-label={t.tourDetail.linkCopied}
+              >
+                <span data-share-label="">{t.tourDetail.shareRoute}</span>
+              </Button>
+            </div>
+          </div>
+        </Card>
+      </div>
+    </Fragment>
+
+    <p class="+typo-body">{tour.description}</p>
+    {tour.history.map((paragraph) => <p class="+typo-body">{paragraph}</p>)}
+  </Section>
+
+  {
+    tour.mapImage && (
+      <Section
+        split
+        title={t.tourDetail.mapTitle}
+        subtitle={t.tourDetail.mapSubtitle}
+      >
+        <Fragment slot="start">
+          <Card variant="default">
+            <img
+              src={tour.mapImage}
+              alt={`${t.tourDetail.mapAltPrefix} ${tour.name}`}
+              loading="lazy"
+            />
+          </Card>
+        </Fragment>
+
+        <p class="+typo-body">
+          {t.tourDetail.mapLeadPrefix} {tour.name} {t.tourDetail.mapLeadSuffix}
+        </p>
+        <List>
+          {tour.highlights.map((hl) => (
+            <ListItem name={t.tourDetail.highlightLabel} text={hl} />
+          ))}
+        </List>
+      </Section>
+    )
+  }
+
+  <Divider />
+
+  <Section
+    centered
+    title={t.tourDetail.galleryTitle}
+    subtitle={t.tourDetail.gallerySubtitle}
+  >
+    <LocationGallery
+      photos={tour.gallery}
+      locationName={tour.name}
+      lang={lang}
+    />
+  </Section>
+
+  <Divider />
+
+  <Section
+    centered
+    title={t.tourDetail.zonesTitle}
+    subtitle={t.tourDetail.zonesSubtitle}
+  >
+    <Card variant="default" class="w-full">
+      <List>
+        {
+          tour.zones.map((zone) => (
+            <ListItem name={zone.name} text={zone.description} />
+          ))
+        }
+      </List>
+    </Card>
+  </Section>
+
+  <Divider />
+
+  <Section
+    centered
+    title={itineraryHeading}
+    subtitle={t.tourDetail.itinerarySubtitle}
+  >
+    <div class="itinerary-list w-full flex flex-col gap-4">
+      {
+        tour.itinerary.map((day, idx) => (
+          <details class="_day" name="tour-itinerary" open={idx === 0}>
+            <summary class="_summary">
+              <span class="_day-title">
+                <span class="_day-num +tabular">
+                  {t.tourDetail.dayPrefix} {day.day}:
+                </span>{" "}
+                {day.title}
+              </span>
+              <span class="_lodging">{day.lodging}</span>
+            </summary>
+            <div class="_body">
+              <p class="+typo-body">{day.summary}</p>
+            </div>
+          </details>
+        ))
+      }
+    </div>
+  </Section>
+
+  <Section
+    centered
+    title={t.tourDetail.includedTitle}
+    subtitle={t.tourDetail.includedSubtitle}
+  >
+    <Grid hasBorderedCards columns={2}>
+      <Card variant="default">
+        <div class="flex flex-col gap-4">
+          <h3 class="+typo-h3">{t.tourDetail.includedHeading}</h3>
+          <ul class="flex flex-col gap-3">
+            {
+              tour.included.map((item) => (
+                <li class="flex items-start gap-2.5">
+                  <img
+                    src="/images/icon/list-bullet.webp"
+                    alt=""
+                    width="22"
+                    height="22"
+                    class="w-5 h-5 shrink-0 mt-0.5 object-contain"
+                  />
+                  <span class="+typo-body">{item}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </Card>
+
+      <Card variant="default">
+        <div class="flex flex-col gap-4">
+          <h3 class="+typo-h3">{t.tourDetail.packingHeading}</h3>
+          <ul class="flex flex-col gap-3">
+            {
+              tour.packingTips.map((tip) => (
+                <li class="flex items-start gap-2.5">
+                  <img
+                    src="/images/icon/list-bullet.webp"
+                    alt=""
+                    width="22"
+                    height="22"
+                    class="w-5 h-5 shrink-0 mt-0.5 object-contain"
+                  />
+                  <span class="+typo-body">{tip}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </Card>
+    </Grid>
+  </Section>
+
+  <Divider />
+
+  <Section
+    centered
+    title={t.tourDetail.relatedTitle}
+    subtitle={t.tourDetail.relatedSubtitle}
+  >
+    <Grid hasTourCards>
+      {
+        relatedTours.map((item) => (
+          <Card variant="tour">
+            <TrendTourCard tour={item} lang={lang} />
+          </Card>
+        ))
+      }
+    </Grid>
+  </Section>
+
+  <Divider />
+
+  <Section
+    centered
+    title={t.home.testimonialsTitle}
+    subtitle={t.home.testimonialsSubtitle}
+  >
+    <Grid hasBorderedCards columns={3}>
+      {
+        detailTestimonials.map((item) => (
+          <Card variant="default">
+            <TestimonialsCard
+              image={item.image}
+              name={item.name}
+              role={item.role}
+              route={item.route}
+              text={item.text}
+            />
+          </Card>
+        ))
+      }
+    </Grid>
+  </Section>
+</MainLayout>
+
+<style>
+  .itinerary-list {
+    & ._day {
+      border: 2px solid var(--color-border);
+      background-color: var(--color-bg-surface-1);
+      background-image:
+        linear-gradient(180deg, rgba(20, 12, 8, 0.78), rgba(14, 9, 6, 0.88)),
+        url("/images/bg/bg-pane-dirt-dark.jpg");
+
+      &:hover,
+      &[open] {
+        border-image: linear-gradient(#f94119, #f83c00, #f94119) 1;
+      }
+    }
+
+    & ._summary {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 1.2rem 1.4rem;
+      list-style: none;
+      cursor: pointer;
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+    }
+
+    & ._day[open] ._summary {
+      background: linear-gradient(
+        180deg,
+        #981d07 0%,
+        var(--color-button-primary-bg) 100%
+      );
+      color: var(--color-text-white);
+    }
+
+    & ._day-title {
+      font-family: var(--font-family-fk);
+      font-size: clamp(1.2rem, 1.8vw, 1.5rem);
+      color: var(--color-text-white);
+    }
+
+    & ._day-num {
+      color: var(--color-text-accent);
+    }
+
+    & ._lodging {
+      font-size: 0.9rem;
+      color: var(--color-text-primary);
+    }
+
+    & ._body {
+      padding: 1.25rem 1.4rem;
+    }
+  }
+</style>

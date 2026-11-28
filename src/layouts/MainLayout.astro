@@ -1,0 +1,137 @@
+---
+import "@/styles/global.css";
+import { ViewTransitions } from "astro:transitions";
+import Navbar from "@/components/Navbar.astro";
+import Footer from "@/components/Footer.astro";
+import BookingDialog from "@/components/BookingDialog.astro";
+import { getUi, type Locale } from "@/i18n/ui";
+
+interface Props {
+  title?: string;
+  description?: string;
+  lang?: Locale;
+}
+
+const { lang = "en" } = Astro.props;
+const t = getUi(lang);
+
+const {
+  title = t.meta.homeTitle,
+  description = t.meta.homeDescription,
+} = Astro.props;
+
+const currentPath = Astro.url.pathname;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <ViewTransitions />
+  </head>
+  <body>
+    <div class="scroll-progress" aria-hidden="true"></div>
+    <Navbar currentPath={currentPath} lang={lang} />
+    <main>
+      <slot />
+    </main>
+    <Footer lang={lang} />
+    <BookingDialog lang={lang} />
+  </body>
+</html>
+
+<style is:global>
+  [x-cloak] {
+    display: none !important;
+  }
+</style>
+
+<script>
+  import htmx from "htmx.org";
+
+  window.htmx = htmx;
+
+  function setupGlobalDelegation(): void {
+    if (document.documentElement.dataset.tcInit === "1") return;
+    document.documentElement.dataset.tcInit = "1";
+
+    document.addEventListener("click", (event: MouseEvent) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+
+      const menuOpenBtn = target.closest<HTMLElement>("[data-mobile-menu-open]");
+      if (menuOpenBtn) {
+        const dialog = document.querySelector<HTMLDialogElement>("#mobile-nav-dialog");
+        if (dialog && !dialog.open) dialog.showModal();
+        return;
+      }
+
+      const menuCloseBtn = target.closest<HTMLElement>("[data-mobile-menu-close]");
+      if (menuCloseBtn) {
+        const dialog = document.querySelector<HTMLDialogElement>("#mobile-nav-dialog");
+        if (dialog?.open) dialog.close();
+      }
+
+      const bookBtn = target.closest<HTMLElement>("[data-book-trigger]");
+      if (bookBtn) {
+        const slug = bookBtn.dataset.bookTrigger || undefined;
+        const packageName = bookBtn.dataset.packageName || undefined;
+        const rawPrice = bookBtn.dataset.packagePrice;
+        const priceGold = rawPrice ? Number(rawPrice) : undefined;
+
+        window.dispatchEvent(
+          new CustomEvent("travelcraft:book", {
+            detail: { slug, packageName, priceGold },
+          }),
+        );
+        return;
+      }
+
+      const shareBtn = target.closest<HTMLButtonElement>("[data-share-trigger]");
+      if (shareBtn) {
+        const shareTitle = shareBtn.dataset.shareTitle ?? document.title;
+        const copiedLabel = shareBtn.dataset.copiedLabel ?? "Link Copied";
+        const shareUrl = window.location.href;
+        const labelEl = shareBtn.querySelector<HTMLElement>("[data-share-label]");
+
+        if (navigator.share) {
+          void navigator.share({ title: shareTitle, url: shareUrl }).catch(() => {
+            // User dismissed share sheet
+          });
+        } else if (navigator.clipboard) {
+          void navigator.clipboard.writeText(shareUrl).then(() => {
+            if (labelEl) {
+              const prev = labelEl.textContent;
+              labelEl.textContent = copiedLabel;
+              window.setTimeout(() => {
+                labelEl.textContent = prev ?? copiedLabel;
+              }, 2200);
+            }
+          });
+        }
+      }
+    });
+
+    document.addEventListener("htmx:afterSwap", (event: Event) => {
+      const customEvent = event as CustomEvent<{ elt?: HTMLElement; target?: HTMLElement }>;
+      const swappedEl = customEvent.detail?.target ?? customEvent.detail?.elt;
+      if (swappedEl && window.Alpine) {
+        window.Alpine.initTree(swappedEl);
+      }
+    });
+  }
+
+  document.addEventListener("astro:page-load", () => {
+    setupGlobalDelegation();
+    if (window.htmx) {
+      window.htmx.process(document.body);
+    }
+  });
+</script>

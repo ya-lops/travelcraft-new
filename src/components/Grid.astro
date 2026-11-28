@@ -1,0 +1,82 @@
+---
+interface Props {
+  hasBorderedCards?: boolean;
+  hasTourCards?: boolean;
+  columns?: 2 | 3;
+}
+
+const {
+  hasBorderedCards = false,
+  hasTourCards = false,
+  columns,
+} = Astro.props;
+
+const rootClasses = [
+  "ornate-grid w-full",
+  hasBorderedCards ? "as-bordered" : "",
+  hasTourCards ? "as-tours" : "",
+  columns === 2 ? "as-cols-2" : "",
+  columns === 3 ? "as-cols-3" : "",
+]
+  .filter(Boolean)
+  .join(" ");
+---
+
+<div class={rootClasses} data-cmp="Grid">
+  <slot name="prepend" />
+  <slot />
+  <slot name="append" />
+</div>
+
+<style>
+  .ornate-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(2rem, 3vw, 2.75rem);
+
+    @media (width < 1024px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @media (width < 680px) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    &.as-bordered {
+      gap: clamp(2.5rem, 3.8vw, 3.5rem);
+      padding-inline: 0.85rem;
+    }
+
+    &.as-tours {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(4.25rem, 6vw, 5.5rem) clamp(3.25rem, 4.8vw, 4.5rem);
+      padding: 1.5rem 1.25rem;
+
+      @media (width < 900px) {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 3.75rem;
+        padding: 0.85rem 0.65rem;
+      }
+    }
+
+    &.as-cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+
+      @media (width < 840px) {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    &.as-cols-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+
+      @media (width < 1024px) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      @media (width < 680px) {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+  }
+</style>

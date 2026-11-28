@@ -1,0 +1,143 @@
+---
+import MainLayout from "@/layouts/MainLayout.astro";
+import Hero from "@/components/Hero.astro";
+import Section from "@/components/Section.astro";
+import Grid from "@/components/Grid.astro";
+import Card from "@/components/partial/Card.astro";
+import Button from "@/components/partial/Button.astro";
+import Divider from "@/components/partial/Divider.astro";
+import TestimonialsCard from "@/components/TestimonialsCard.astro";
+import ContactInquiryForm from "@/components/ContactInquiryForm.astro";
+
+import { getOffices, getTestimonials } from "@/data/localized";
+import { getUi, localizeHref, type Locale } from "@/i18n/ui";
+
+interface Props {
+  lang?: Locale;
+}
+
+const { lang = "en" } = Astro.props;
+const t = getUi(lang);
+
+const offices = getOffices(lang);
+const aboutTestimonials = getTestimonials(lang).slice(0, 3);
+---
+
+<MainLayout
+  lang={lang}
+  title={t.meta.aboutTitle}
+  description={t.meta.aboutDescription}
+>
+  <Hero
+    compact
+    subtitle={t.aboutPage.heroSubtitle}
+    title={t.aboutPage.heroTitle}
+    text={t.aboutPage.heroText}
+    imageSrc="/images/bg/thunder.jpg"
+    imageAlt={t.aboutPage.heroAlt}
+  />
+
+  <Section
+    split
+    title={t.aboutPage.founderTitle}
+    subtitle={t.aboutPage.founderSubtitle}
+  >
+    <Fragment slot="start">
+      <Card variant="default">
+        <img
+          src="/images/characters/gallywix.jpg"
+          alt={t.aboutPage.founderAlt}
+          loading="lazy"
+        />
+      </Card>
+    </Fragment>
+
+    <p class="+typo-body">{t.aboutPage.founderP1}</p>
+    <p class="+typo-body">{t.aboutPage.founderP2}</p>
+    <p class="+typo-body">{t.aboutPage.founderP3}</p>
+    <p class="text-amber-400 italic">{t.aboutPage.founderSign}</p>
+  </Section>
+
+  <Divider />
+
+  <Section
+    split
+    title={t.aboutPage.sightseeingTitle}
+    subtitle={t.aboutPage.sightseeingSubtitle}
+  >
+    <Fragment slot="end">
+      <Card variant="default">
+        <img
+          src="/images/location/tooga.jpg"
+          alt={t.aboutPage.sightseeingAlt}
+          loading="lazy"
+        />
+      </Card>
+    </Fragment>
+
+    <p class="+typo-body">{t.aboutPage.sightseeingP1}</p>
+    <p class="+typo-body">{t.aboutPage.sightseeingP2}</p>
+    <Button size="m" variant="outline" href={localizeHref("/specials", lang)}>
+      {t.aboutPage.sightseeingCta}
+    </Button>
+  </Section>
+
+  <Divider />
+
+  <Section
+    centered
+    title={t.aboutPage.officesTitle}
+    subtitle={t.aboutPage.officesSubtitle}
+  >
+    <Grid hasBorderedCards columns={3}>
+      {
+        offices.map((office) => (
+          <Card variant="default">
+            <div class="flex flex-col gap-3 h-full text-center">
+              <p class="+typo-subtitle text-sm">{office.region}</p>
+              <h3 class="+typo-h3">{office.city}</h3>
+              <p class="+typo-body text-sm flex-1">{office.text}</p>
+              <p class="pt-3 border-t border-white/15 text-xs text-white/60">
+                {office.hours}
+              </p>
+            </div>
+          </Card>
+        ))
+      }
+    </Grid>
+  </Section>
+
+  <Divider />
+
+  <Section
+    centered
+    title={t.home.testimonialsTitle}
+    subtitle={t.home.testimonialsSubtitle}
+  >
+    <Grid hasBorderedCards columns={3}>
+      {
+        aboutTestimonials.map((item) => (
+          <Card variant="default">
+            <TestimonialsCard
+              image={item.image}
+              name={item.name}
+              role={item.role}
+              route={item.route}
+              text={item.text}
+            />
+          </Card>
+        ))
+      }
+    </Grid>
+  </Section>
+
+  <Divider />
+
+  <Section
+    centered
+    title={t.aboutPage.contactTitle}
+    subtitle={t.aboutPage.contactSubtitle}
+  >
+    <ContactInquiryForm lang={lang} />
+  </Section>
+</MainLayout>

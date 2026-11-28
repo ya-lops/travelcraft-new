@@ -1,0 +1,36 @@
+---
+import { CONTINENT_FILTERS } from "@/data/tours";
+import { getToursByContinentLocalized } from "@/data/localized";
+import Card from "@/components/partial/Card.astro";
+import TrendTourCard from "@/components/TrendTourCard.astro";
+
+export const partial = true;
+
+export function getStaticPaths() {
+  return CONTINENT_FILTERS.map((region) => ({
+    params: { continent: region.key },
+  }));
+}
+
+const { continent = "all" } = Astro.params;
+const filteredTours = getToursByContinentLocalized(continent, "ru");
+---
+
+{
+  filteredTours.map((tour, index) => (
+    <div
+      class="_item"
+      data-tour-item=""
+      data-style={tour.style}
+      data-price={tour.priceGold}
+      data-rating={tour.rating}
+      data-name={tour.name}
+      data-region={`${tour.continent} ${tour.regionLabel}`}
+      data-order={index}
+    >
+      <Card variant="tour" class="h-full">
+        <TrendTourCard tour={tour} lang="ru" />
+      </Card>
+    </div>
+  ))
+}

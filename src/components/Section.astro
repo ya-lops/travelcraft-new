@@ -1,0 +1,150 @@
+---
+interface Props {
+  title?: string;
+  subtitle?: string;
+  centered?: boolean;
+  split?: boolean;
+  imageSrc?: string;
+  id?: string;
+}
+
+const {
+  id,
+  title,
+  subtitle,
+  centered = false,
+  split = false,
+  imageSrc,
+} = Astro.props;
+
+const rootClasses = [
+  "section +section",
+  centered ? "as-centered" : "",
+  split ? "as-split" : "",
+]
+  .filter(Boolean)
+  .join(" ");
+---
+
+<section id={id} class={rootClasses} data-cmp="Section">
+  <div class="+container">
+    <div class="_inner">
+      <slot name="start" />
+
+      <div class="_split-col">
+        {
+          (subtitle || title) && (
+            <header class="_header">
+              {subtitle && <p class="_subtitle +typo-subtitle">{subtitle}</p>}
+              {title && <h2 class="_title +typo-h2">{title}</h2>}
+            </header>
+          )
+        }
+        <div class="_content">
+          <slot />
+        </div>
+      </div>
+
+      <slot name="end" />
+
+      {
+        imageSrc && (
+          <aside class="_bg" aria-hidden="true">
+            <img src={imageSrc} alt="" loading="lazy" />
+          </aside>
+        )
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .section {
+    position: relative;
+    overflow-x: clip;
+
+    & ._inner {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(2.75rem, 5vw, 4rem);
+    }
+
+    &.as-split ._inner {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: center;
+      gap: clamp(2.5rem, 5.5vw, 5.25rem);
+
+      @media (width < 880px) {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    & ._split-col {
+      display: flex;
+      flex-direction: column;
+      gap: 1.6rem;
+    }
+
+    &:not(.as-split) ._split-col {
+      display: contents;
+    }
+
+    & ._header {
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+
+    &.as-centered ._header {
+      align-items: center;
+      text-align: center;
+    }
+
+    & ._title {
+      max-width: min(780px, 100%);
+    }
+
+    & ._content {
+      display: flex;
+      flex-direction: column;
+      gap: 1.35rem;
+      align-items: flex-start;
+      width: 100%;
+    }
+
+    & ._bg {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+
+      & img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        filter: brightness(0.6);
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) and (min-width: 1024px) {
+    @supports (animation-timeline: view()) {
+      .section ._header {
+        animation: section-header-reveal linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 26%;
+      }
+
+      @keyframes section-header-reveal {
+        from {
+          opacity: 0.15;
+          transform: translateY(22px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    }
+  }
+</style>

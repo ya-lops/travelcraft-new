@@ -1,0 +1,180 @@
+---
+import MainLayout from "@/layouts/MainLayout.astro";
+import Hero from "@/components/Hero.astro";
+import Section from "@/components/Section.astro";
+import Grid from "@/components/Grid.astro";
+import Card from "@/components/partial/Card.astro";
+import Button from "@/components/partial/Button.astro";
+import Divider from "@/components/partial/Divider.astro";
+import ServiceCard from "@/components/ServiceCard.astro";
+import TrendTourCard from "@/components/TrendTourCard.astro";
+import FleetSection from "@/components/FleetSection.astro";
+import Banner from "@/components/Banner.astro";
+import TestimonialsCard from "@/components/TestimonialsCard.astro";
+import Faq from "@/components/Faq.astro";
+
+import { getServices, getTestimonials, getTours } from "@/data/localized";
+import { getUi, localizeHref, type Locale } from "@/i18n/ui";
+
+interface Props {
+  lang?: Locale;
+}
+
+const { lang = "en" } = Astro.props;
+const t = getUi(lang);
+
+const homeServices = getServices(lang).slice(0, 3);
+const trendingTours = getTours(lang)
+  .filter((tour) => tour.featured)
+  .slice(0, 4);
+const homeTestimonials = getTestimonials(lang).slice(0, 3);
+---
+
+<MainLayout
+  lang={lang}
+  title={t.meta.homeTitle}
+  description={t.meta.homeDescription}
+>
+  <Hero
+    subtitle={t.home.heroSubtitle}
+    title={t.home.heroTitle}
+    imageSrc="/images/bg/hero.jpg"
+    imageAlt={t.home.heroAlt}
+    text={t.home.heroText}
+    ctaLabel={t.home.heroCta}
+    ctaHref={localizeHref("/tours", lang)}
+  />
+
+  <Section
+    centered
+    title={t.home.servicesTitle}
+    subtitle={t.home.servicesSubtitle}
+  >
+    <Grid hasBorderedCards columns={3}>
+      {
+        homeServices.map((service) => (
+          <Card variant="default">
+            <ServiceCard
+              image={service.image}
+              altText={service.altText}
+              name={service.name}
+              text={service.text}
+              metric={service.metric}
+            />
+          </Card>
+        ))
+      }
+    </Grid>
+  </Section>
+
+  <Divider />
+
+  <Section
+    split
+    title={t.home.dramaticTitle}
+    subtitle={t.home.dramaticSubtitle}
+  >
+    <Fragment slot="start">
+      <Card variant="default">
+        <img
+          src="/images/location/booty-bay.jpg"
+          alt={t.home.dramaticAlt}
+          loading="lazy"
+        />
+      </Card>
+    </Fragment>
+    <p class="+typo-body">{t.home.dramaticP1}</p>
+    <p class="+typo-body">{t.home.dramaticP2}</p>
+    <Button size="m" variant="outline" href={localizeHref("/specials", lang)}>
+      {t.home.dramaticCta}
+    </Button>
+  </Section>
+
+  <Divider />
+
+  <Section
+    centered
+    title={t.home.trendingTitle}
+    subtitle={t.home.trendingSubtitle}
+  >
+    <Grid hasTourCards>
+      {
+        trendingTours.map((tour) => (
+          <Card variant="tour">
+            <TrendTourCard tour={tour} lang={lang} />
+          </Card>
+        ))
+      }
+    </Grid>
+    <div class="w-full flex justify-center pt-4">
+      <Button size="m" variant="outline" href={localizeHref("/tours", lang)}>
+        {t.home.trendingCta}
+      </Button>
+    </div>
+  </Section>
+
+  <Banner
+    title={t.home.bannerTitle}
+    subtitle={t.home.bannerSubtitle}
+    imageSrc="/images/banner/banner1.jpg"
+    ctaLabel={t.home.bannerCta}
+    openBooking={true}
+  />
+
+  <Section
+    split
+    title={t.home.flightsTitle}
+    subtitle={t.home.flightsSubtitle}
+  >
+    <Fragment slot="end">
+      <Card variant="default">
+        <img
+          src="/images/bg/thunder2.jpg"
+          alt={t.home.flightsAlt}
+          loading="lazy"
+        />
+      </Card>
+    </Fragment>
+    <p class="+typo-body">{t.home.flightsP1}</p>
+    <p class="+typo-body">{t.home.flightsP2}</p>
+    <Button size="m" variant="outline" href={localizeHref("/tours", lang)}>
+      {t.home.flightsCta}
+    </Button>
+  </Section>
+
+  <Divider />
+
+  <Section centered title={t.home.fleetTitle} subtitle={t.home.fleetSubtitle}>
+    <FleetSection lang={lang} />
+  </Section>
+
+  <Divider />
+
+  <Section
+    centered
+    title={t.home.testimonialsTitle}
+    subtitle={t.home.testimonialsSubtitle}
+  >
+    <Grid hasBorderedCards columns={3}>
+      {
+        homeTestimonials.map((item) => (
+          <Card variant="default">
+            <TestimonialsCard
+              image={item.image}
+              name={item.name}
+              role={item.role}
+              route={item.route}
+              text={item.text}
+            />
+          </Card>
+        ))
+      }
+    </Grid>
+  </Section>
+
+  <Divider />
+
+  <Section centered title={t.home.faqTitle} subtitle={t.home.faqSubtitle}>
+    <Faq lang={lang} />
+  </Section>
+</MainLayout>

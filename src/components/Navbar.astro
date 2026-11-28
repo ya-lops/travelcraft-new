@@ -1,0 +1,354 @@
+---
+import Logo from "@/components/partial/Logo.astro";
+import Button from "@/components/partial/Button.astro";
+import {
+  getLocalePath,
+  getUi,
+  localizeHref,
+  normalizePath,
+  type Locale,
+} from "@/i18n/ui";
+
+interface Props {
+  currentPath?: string;
+  lang?: Locale;
+}
+
+const { currentPath = "/", lang = "en" } = Astro.props;
+const t = getUi(lang);
+
+const navLinks = [
+  { href: localizeHref("/", lang), label: t.nav.home, isHome: true },
+  { href: localizeHref("/tours", lang), label: t.nav.tours, isHome: false },
+  {
+    href: localizeHref("/specials", lang),
+    label: t.nav.specials,
+    isHome: false,
+  },
+  { href: localizeHref("/about", lang), label: t.nav.about, isHome: false },
+];
+
+const normalizedCurrent = normalizePath(currentPath);
+
+const isCurrent = (href: string, isHome: boolean): boolean => {
+  const cleanHref = normalizePath(href);
+  if (isHome) return normalizedCurrent === cleanHref;
+  return (
+    normalizedCurrent === cleanHref ||
+    normalizedCurrent.startsWith(`${cleanHref}/`)
+  );
+};
+
+const ruUrl = getLocalePath(currentPath, "ru");
+const enUrl = getLocalePath(currentPath, "en");
+const homeHref = localizeHref("/", lang);
+
+const innerClasses = "_inner flex items-center justify-between gap-6";
+---
+
+<header class="navbar" data-cmp="Navbar">
+  <div class="+container">
+    <div class={innerClasses}>
+      <Logo href={homeHref} />
+
+      <nav
+        class="_nav hidden md:flex items-center gap-8"
+        aria-label={t.nav.primaryAria}
+      >
+        {
+          navLinks.map((link) => (
+            <a
+              href={link.href}
+              class:list={[
+                "_link whitespace-nowrap shrink-0",
+                { "is-active": isCurrent(link.href, link.isHome) },
+              ]}
+              aria-current={
+                isCurrent(link.href, link.isHome) ? "page" : undefined
+              }
+            >
+              {link.label}
+            </a>
+          ))
+        }
+      </nav>
+
+      <div class="flex items-center gap-3 shrink-0">
+        <div
+          class="_lang hidden sm:inline-flex items-center"
+          role="group"
+          aria-label={t.nav.langSwitcherAria}
+        >
+          <a
+            href={ruUrl}
+            hreflang="ru"
+            class:list={["_lang-btn", { "is-active": lang === "ru" }]}
+            aria-current={lang === "ru" ? "true" : undefined}
+          >
+            RU
+          </a>
+          <span class="_lang-sep" aria-hidden="true">/</span>
+          <a
+            href={enUrl}
+            hreflang="en"
+            class:list={["_lang-btn", { "is-active": lang === "en" }]}
+            aria-current={lang === "en" ? "true" : undefined}
+          >
+            EN
+          </a>
+        </div>
+
+        <div class="hidden md:block">
+          <Button size="s" variant="primary" data-book-trigger="">
+            {t.nav.bookCta}
+          </Button>
+        </div>
+
+        <button
+          type="button"
+          class="_menu-btn md:hidden inline-flex items-center justify-center"
+          aria-label={t.nav.openMenu}
+          data-mobile-menu-open=""
+        >
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M4 7h16M4 12h16M4 17h16"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <dialog id="mobile-nav-dialog" class="_drawer" aria-label={t.nav.mobileAria}>
+    <div class="_drawer-panel flex flex-col justify-between gap-8 p-6">
+      <div
+        class="flex items-center justify-between border-b border-white/15 pb-4"
+      >
+        <Logo href={homeHref} />
+        <button
+          type="button"
+          class="_menu-btn inline-flex items-center justify-center"
+          aria-label={t.nav.closeMenu}
+          data-mobile-menu-close=""
+        >
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M6 6l12 12M18 6L6 18"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="flex flex-col gap-5">
+        <div
+          class="_lang inline-flex items-center self-start"
+          role="group"
+          aria-label={t.nav.langSwitcherAria}
+        >
+          <a
+            href={ruUrl}
+            hreflang="ru"
+            class:list={["_lang-btn", { "is-active": lang === "ru" }]}
+            aria-current={lang === "ru" ? "true" : undefined}
+          >
+            RU
+          </a>
+          <span class="_lang-sep" aria-hidden="true">/</span>
+          <a
+            href={enUrl}
+            hreflang="en"
+            class:list={["_lang-btn", { "is-active": lang === "en" }]}
+            aria-current={lang === "en" ? "true" : undefined}
+          >
+            EN
+          </a>
+        </div>
+
+        <nav class="flex flex-col gap-2" aria-label={t.nav.mobileMenuAria}>
+          {
+            navLinks.map((link) => (
+              <a
+                href={link.href}
+                class:list={[
+                  "_drawer-link",
+                  { "is-active": isCurrent(link.href, link.isHome) },
+                ]}
+                aria-current={
+                  isCurrent(link.href, link.isHome) ? "page" : undefined
+                }
+              >
+                {link.label}
+              </a>
+            ))
+          }
+        </nav>
+      </div>
+
+      <Button
+        size="m"
+        variant="primary"
+        class="w-full"
+        data-book-trigger=""
+        data-mobile-menu-close=""
+      >
+        {t.nav.bookCta}
+      </Button>
+    </div>
+  </dialog>
+</header>
+
+<style>
+  .navbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    width: 100%;
+    padding-block: 0.75rem;
+    background: hsla(5, 51%, 9%, 0.86);
+    border-bottom: 1px solid hsla(44, 100%, 49%, 0.24);
+    backdrop-filter: blur(16px);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+
+    & ._link {
+      position: relative;
+      color: var(--color-text-accent);
+      text-decoration: none;
+      font-size: 1rem;
+      padding-block: 0.3rem;
+      text-shadow: 1px 1px 2px #000;
+      transition:
+        filter 180ms var(--ease-out-expo),
+        color 180ms var(--ease-out-expo);
+
+      &::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 2px;
+        background: linear-gradient(90deg, #ffa800, #f94119);
+        transform: scaleX(0);
+        transform-origin: left center;
+        transition: transform 200ms var(--ease-out-expo);
+      }
+
+      &:hover,
+      &.is-active {
+        color: var(--color-text-white);
+      }
+
+      &:hover::after,
+      &.is-active::after {
+        transform: scaleX(1);
+      }
+    }
+
+    & ._lang {
+      border: 1px solid hsla(44, 100%, 49%, 0.36);
+      background: rgba(12, 8, 6, 0.65);
+      padding: 0.15rem;
+      gap: 0.1rem;
+    }
+
+    & ._lang-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 34px;
+      min-height: 30px;
+      padding-inline: 0.5rem;
+      color: var(--color-text-secondary);
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      transition:
+        background-color 180ms var(--ease-out-expo),
+        color 180ms var(--ease-out-expo);
+
+      &:hover {
+        color: var(--color-text-accent);
+      }
+
+      &.is-active {
+        background: linear-gradient(180deg, #aa2409 0%, #761500 100%);
+        color: var(--color-text-white);
+        text-shadow: 1px 1px 2px #000;
+      }
+    }
+
+    & ._lang-sep {
+      color: var(--color-border);
+      font-size: 0.78rem;
+      user-select: none;
+    }
+
+    & ._menu-btn {
+      width: 44px;
+      height: 44px;
+      border: 1px solid hsla(44, 100%, 49%, 0.4);
+      background: rgba(0, 0, 0, 0.45);
+      color: var(--color-text-accent);
+      cursor: pointer;
+    }
+
+    & ._drawer {
+      margin: 0 0 0 auto;
+      padding: 0;
+      width: min(320px, 88vw);
+      height: 100dvh;
+      max-height: 100dvh;
+      border: none;
+      border-left: 2px solid var(--color-border);
+      background-color: var(--color-bg-surface-1);
+      background-image:
+        linear-gradient(180deg, rgba(20, 12, 8, 0.82), rgba(14, 9, 6, 0.92)),
+        url("/images/bg/bg-pane-dirt-dark.jpg");
+      color: var(--color-text-primary);
+
+      &::backdrop {
+        background-color: rgba(0, 0, 0, 0.72);
+        backdrop-filter: blur(4px);
+      }
+    }
+
+    & ._drawer-panel {
+      min-height: 100%;
+    }
+
+    & ._drawer-link {
+      display: flex;
+      align-items: center;
+      min-height: 48px;
+      padding-inline: 0.75rem;
+      font-family: var(--font-family-fk);
+      font-size: 1.45rem;
+      color: var(--color-text-accent);
+      text-decoration: none;
+
+      &.is-active,
+      &:hover {
+        color: var(--color-text-white);
+        background: rgba(152, 29, 7, 0.32);
+      }
+    }
+  }
+</style>

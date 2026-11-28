@@ -1,0 +1,65 @@
+---
+import Avatar from "./partial/Avatar.astro";
+
+interface Props {
+  image: string;
+  name: string;
+  role: string;
+  route?: string;
+  text: string;
+}
+
+const { image, name, role, route, text } = Astro.props;
+---
+
+<div class="testimonial-card" data-cmp="TestimonialsCard">
+  <div class="_avatar">
+    <Avatar src={image} alt={name} />
+  </div>
+  <h3 class="_name">{name}</h3>
+  <p class="_role">{role}</p>
+  <blockquote class="_text +typo-body">“{text}”</blockquote>
+  {route && <p class="_route">{route}</p>}
+</div>
+
+<style>
+  .testimonial-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+    justify-items: center;
+    gap: 0.95rem;
+    height: 100%;
+    text-align: center;
+
+    & ._avatar {
+      margin-bottom: 0.85rem;
+    }
+
+    & ._name {
+      font-family: var(--font-family-fk);
+      color: var(--color-text-white);
+      font-size: clamp(1.45rem, 2vw, 1.9rem);
+      line-height: 1.18;
+    }
+
+    & ._role {
+      color: var(--color-text-accent);
+      font-size: 0.94rem;
+    }
+
+    & ._text {
+      align-self: center;
+      font-size: 0.98rem;
+      padding-block: 0.65rem;
+    }
+
+    & ._route {
+      width: 100%;
+      padding-top: 0.95rem;
+      border-top: 1px solid var(--color-line);
+      color: var(--color-text-tertiary);
+      font-size: 0.875rem;
+    }
+  }
+</style>

@@ -1,0 +1,123 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends HTMLAttributes<"a"> {
+  variant?: "primary" | "outline";
+  size?: "s" | "m";
+  href?: string;
+  type?: "button" | "submit" | "reset";
+  disabled?: boolean;
+}
+
+const {
+  variant = "primary",
+  size = "m",
+  href,
+  type = "button",
+  disabled = false,
+  class: className = "",
+  ...rest
+} = Astro.props;
+
+const rootClasses = [
+  "button inline-flex items-center justify-center whitespace-nowrap shrink-0",
+  `as-${variant}`,
+  `as-${size}`,
+  disabled ? "is-disabled" : "",
+  className,
+]
+  .filter(Boolean)
+  .join(" ");
+---
+
+{
+  href ? (
+    <a
+      class={rootClasses}
+      href={disabled ? undefined : href}
+      aria-disabled={disabled ? "true" : undefined}
+      {...rest}
+      data-cmp="Button"
+    >
+      <span class="_label">
+        <slot />
+      </span>
+    </a>
+  ) : (
+    <button
+      class={rootClasses}
+      type={type}
+      disabled={disabled}
+      {...(rest as HTMLAttributes<"button">)}
+      data-cmp="Button"
+    >
+      <span class="_label">
+        <slot />
+      </span>
+    </button>
+  )
+}
+
+<style>
+  .button {
+    border-width: 2px;
+    border-style: solid;
+    font-family: var(--font-family-fq);
+    font-weight: 400;
+    line-height: 1.2;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      filter 180ms var(--ease-out-expo),
+      background 180ms var(--ease-out-expo),
+      transform 180ms var(--ease-out-expo);
+
+    &:active {
+      transform: translateY(1px);
+    }
+
+    &.as-primary {
+      background: linear-gradient(180deg, #aa2409 0%, #761500 100%);
+      border-image: linear-gradient(#f94119, #f83c00, #f94119) 1;
+      color: var(--color-text-white);
+      font-weight: 700;
+      text-shadow: 1px 2px 2px #000;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+
+      &:hover {
+        filter: brightness(1.16);
+      }
+    }
+
+    &.as-outline {
+      background: rgba(0, 0, 0, 0.48);
+      border-image: linear-gradient(#ffa800, #ff8a00) 1;
+      color: #f8b700;
+      text-shadow: 1px 1px 2px #000;
+
+      &:hover {
+        background: rgba(255, 168, 0, 0.2);
+        color: var(--color-text-white);
+      }
+    }
+
+    &.is-disabled,
+    &:disabled {
+      opacity: 0.48;
+      pointer-events: none;
+    }
+
+    &.as-s {
+      border-width: 1px;
+      min-height: 40px;
+      padding: 0.55rem 1.35rem;
+      font-size: 0.9375rem;
+    }
+
+    &.as-m {
+      min-height: 46px;
+      padding: 0.75rem 1.75rem;
+      font-size: 1rem;
+    }
+  }
+</style>

@@ -1,0 +1,34 @@
+---
+interface Props {
+  value?: string;
+}
+
+const { value } = Astro.props;
+---
+
+<span class="currency inline-flex items-center gap-1.5 +tabular" data-cmp="Currency">
+  <img
+    src="/images/icon/gold.webp"
+    alt="Gold coin"
+    width="18"
+    height="18"
+    class="_icon shrink-0 object-contain"
+  />
+  <span class="_value">
+    {value ?? <slot />}
+  </span>
+</span>
+
+<style>
+  .currency {
+    & ._icon {
+      width: 18px;
+      height: 18px;
+    }
+
+    & ._value {
+      color: var(--color-text-accent);
+      font-weight: 700;
+    }
+  }
+</style>

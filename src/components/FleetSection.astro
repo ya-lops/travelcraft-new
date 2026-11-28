@@ -1,0 +1,174 @@
+---
+import { getFleetOptions } from "@/data/localized";
+import { formatGold, getUi, type Locale } from "@/i18n/ui";
+import Card from "@/components/partial/Card.astro";
+import Currency from "@/components/partial/Currency.astro";
+
+interface Props {
+  lang?: Locale;
+}
+
+const { lang = "en" } = Astro.props;
+const fleetOptions = getFleetOptions(lang);
+const t = getUi(lang);
+---
+
+<div
+  class="fleet-showcase w-full flex flex-col gap-9"
+  x-data="fleetShowcase('zeppelin')"
+  data-cmp="FleetSection"
+>
+  <div
+    class="_tabs flex flex-wrap justify-center gap-3"
+    role="tablist"
+    aria-label={t.fleet.tabsAria}
+  >
+    {
+      fleetOptions.map((item) => (
+        <button
+          type="button"
+          role="tab"
+          class="_tab whitespace-nowrap shrink-0"
+          x-bind:class={`{ 'is-active': activeId === '${item.id}' }`}
+          x-bind:aria-selected={`activeId === '${item.id}'`}
+          x-on:click={`select('${item.id}')`}
+        >
+          {item.label}
+        </button>
+      ))
+    }
+  </div>
+
+  {
+    fleetOptions.map((item) => (
+      <div
+        x-show={`activeId === '${item.id}'`}
+        x-cloak={item.id !== "zeppelin"}
+        role="tabpanel"
+      >
+        <Card variant="default">
+          <div class="_panel">
+            <div class="_media">
+              <img
+                src={item.image}
+                alt={item.title}
+                loading="lazy"
+                referrerpolicy="no-referrer"
+              />
+            </div>
+
+            <div class="flex flex-col justify-between gap-5">
+              <div class="flex flex-col gap-3">
+                <p class="+typo-subtitle">{item.subtitle}</p>
+                <h3 class="+typo-h3">{item.title}</h3>
+                <p class="+typo-body">{item.description}</p>
+
+                <ul class="_amenities flex flex-col gap-2 pt-2">
+                  {item.amenities.map((amenity) => (
+                    <li class="flex items-start gap-2.5">
+                      <img
+                        src="/images/icon/list-bullet.webp"
+                        alt=""
+                        width="20"
+                        height="20"
+                        class="w-5 h-5 shrink-0 mt-0.5 object-contain"
+                      />
+                      <span>{amenity}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div class="_specs flex flex-wrap items-center justify-between gap-4 pt-4 border-t">
+                <div class="flex flex-wrap items-center gap-2 text-sm">
+                  <span>{item.speed}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{item.luggage}</span>
+                </div>
+
+                <div class="_upgrade text-sm">
+                  {item.upgradeGold === 0 ? (
+                    <span class="_included">{t.fleet.includedFare}</span>
+                  ) : (
+                    <span class="inline-flex items-center gap-1.5">
+                      <span>{t.fleet.upgradeLabel}</span>
+                      <Currency value={`+${formatGold(item.upgradeGold, lang)}`} />
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        </Card>
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  .fleet-showcase {
+    & ._tab {
+      min-height: 42px;
+      padding: 0.55rem 1.35rem;
+      border: 1px solid var(--color-border);
+      background: rgba(0, 0, 0, 0.48);
+      color: var(--color-text-primary);
+      font-family: var(--font-family-fq);
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition:
+        background 180ms var(--ease-out-expo),
+        color 180ms var(--ease-out-expo);
+
+      &:hover {
+        border-color: var(--color-text-accent);
+        color: var(--color-text-accent);
+      }
+
+      &.is-active {
+        background: linear-gradient(180deg, #aa2409 0%, #761500 100%);
+        border-image: linear-gradient(#f94119, #f83c00, #f94119) 1;
+        color: var(--color-text-white);
+        text-shadow: 1px 1px 2px #000;
+      }
+    }
+
+    & ._panel {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+      gap: clamp(2rem, 4vw, 3.25rem);
+      align-items: center;
+
+      @media (width < 880px) {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    & ._media {
+      aspect-ratio: 16 / 10;
+      overflow: clip;
+      border: 1px solid var(--color-border);
+
+      & img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+    }
+
+    & ._amenities {
+      font-size: 0.95rem;
+      color: var(--color-text-primary);
+    }
+
+    & ._specs {
+      border-color: var(--color-line);
+      color: var(--color-text-secondary);
+    }
+
+    & ._included {
+      color: var(--color-text-accent);
+      font-weight: 700;
+    }
+  }
+</style>

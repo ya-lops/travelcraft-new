@@ -1,0 +1,440 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "FrizQuadrata";
+  src:
+    url("./fonts/FrizQuadrataStd-Bold.woff2") format("woff2"),
+    url("./fonts/FrizQuadrataStd-Bold.woff") format("woff"),
+    url("./fonts/FrizQuadrataStd-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "FrizQuadrata";
+  src:
+    url("./fonts/FrizQuadrataStd.woff2") format("woff2"),
+    url("./fonts/FrizQuadrataStd.woff") format("woff"),
+    url("./fonts/FrizQuadrataStd.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "FrizQuadrataCTT";
+  src: url("./fonts/FrizQuadrataCTT-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "FrizQuadrataCTT";
+  src: url("./fonts/FrizQuadrataCTT.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "FrizQuadrataCTT";
+  src: url("./fonts/FrizQuadrataCTT-Italic.ttf") format("truetype");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Alegreya SC";
+  src: url("./fonts/AlegreyaSC-Medium-Cyrillic.woff2") format("woff2");
+  font-weight: 400 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+@font-face {
+  font-family: "Alegreya SC";
+  src: url("./fonts/AlegreyaSC-Medium-Latin.woff2") format("woff2");
+  font-weight: 400 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+2000-206F, U+20AC, U+2122, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Alegreya SC";
+  src: url("./fonts/AlegreyaSC-Bold-Cyrillic.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+@font-face {
+  font-family: "Alegreya SC";
+  src: url("./fonts/AlegreyaSC-Bold-Latin.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+2000-206F, U+20AC, U+2122, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Folkard";
+  src: url("./fonts/Folkard.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "LifeCraft";
+  src: url("./fonts/LifeCraft.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme {
+  --font-fq: "FrizQuadrata", "FrizQuadrataCTT", Georgia, serif;
+  --font-fk: "Folkard", "Alegreya SC", "FrizQuadrataCTT", Georgia, serif;
+  --font-lc: "LifeCraft", "FrizQuadrata", Georgia, serif;
+}
+
+:root {
+  color-scheme: dark;
+  --font-family-fq: "FrizQuadrata", "FrizQuadrataCTT", Georgia, serif;
+  --font-family-fk: "Folkard", "Alegreya SC", "FrizQuadrataCTT", Georgia, serif;
+  --font-family-lc: "LifeCraft", "FrizQuadrata", Georgia, serif;
+
+  --fz-section-header: clamp(2rem, 4.4vw, 3.5rem);
+  --fz-section-subheader: clamp(1rem, 1.4vw, 1.25rem);
+  --fz-body: clamp(1rem, 1.15vw, 1.125rem);
+  --fz-caption: 0.9375rem;
+
+  --color-rarity-common: rgb(255, 255, 255);
+  --color-rarity-uncommon: rgb(30, 255, 0);
+  --color-rarity-rare: rgb(0, 112, 221);
+  --color-rarity-epic: rgb(163, 53, 238);
+  --color-rarity-legendary: rgb(255, 128, 0);
+
+  --color-text-accent: hsl(44, 100%, 49%);
+  --color-text-primary: hsl(41, 51%, 84%);
+  --color-text-secondary: hsla(0, 0%, 100%, 0.78);
+  --color-text-tertiary: hsla(0, 0%, 100%, 0.56);
+  --color-text-white: hsl(0, 0%, 100%);
+
+  --color-bg-surface-0: hsl(90, 29%, 8%);
+  --color-bg-surface-1: hsl(18, 35%, 10%);
+  --color-bg-surface-2: hsl(18, 30%, 14%);
+  --color-border: hsl(24, 19%, 26%);
+  --color-line: hsla(0, 0%, 100%, 0.14);
+  --color-button-primary-bg: hsl(3, 100%, 25%);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html[lang="ru"] {
+  --font-family-fq: "FrizQuadrataCTT", Georgia, serif;
+  --font-family-fk: "Alegreya SC", "FrizQuadrataCTT", Georgia, serif;
+}
+
+html {
+  background-color: var(--color-bg-surface-0);
+  color: var(--color-text-primary);
+  font-family: var(--font-family-fq);
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--color-bg-surface-0);
+  background-image:
+    linear-gradient(180deg, rgba(16, 12, 9, 0.55), rgba(14, 11, 8, 0.72)),
+    url("/images/bg/overview.jpg");
+  background-size: cover;
+  background-position: center top;
+  background-attachment: fixed;
+  color: var(--color-text-primary);
+  font-family: var(--font-family-fq);
+  font-size: var(--fz-body);
+  line-height: 1.48;
+  overflow-x: clip;
+}
+
+main {
+  flex: 1 0 auto;
+}
+
+hr {
+  border-color: var(--color-line);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-text-accent);
+  outline-offset: 2px;
+}
+
+/* Project "+" utility layer */
+.\+container {
+  width: 100%;
+  max-width: 1320px;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 3rem);
+}
+
+.\+section {
+  padding-block: clamp(4.5rem, 8.5vw, 7.5rem);
+}
+
+.\+typo-h1 {
+  font-family: var(--font-family-fq);
+  font-size: clamp(2.5rem, 5.2vw, 4.5rem);
+  font-weight: 400;
+  line-height: 1.1;
+  color: var(--color-text-white);
+  filter: drop-shadow(3px 3px 6px rgba(0, 0, 0, 0.75));
+  text-wrap: balance;
+}
+
+.\+typo-h2 {
+  font-family: var(--font-family-fq);
+  font-size: var(--fz-section-header);
+  font-weight: 400;
+  line-height: 1.14;
+  color: var(--color-text-white);
+  filter: drop-shadow(3px 2px 5px rgba(0, 0, 0, 0.65));
+  text-wrap: balance;
+}
+
+.\+typo-h3 {
+  font-family: var(--font-family-fk);
+  font-size: clamp(1.45rem, 2.2vw, 2rem);
+  font-weight: 400;
+  line-height: 1.22;
+  color: var(--color-text-white);
+  text-wrap: balance;
+}
+
+.\+typo-subtitle {
+  display: inline-block;
+  background: linear-gradient(90deg, #ffa800 0%, #ff8a00 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-size: var(--fz-section-subheader);
+  line-height: 1.35;
+  filter: drop-shadow(1px 1px 2px rgba(0, 0, 0, 0.6));
+}
+
+.\+typo-body {
+  color: var(--color-text-primary);
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+
+.\+tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.\+gradient-band {
+  background-image:
+    linear-gradient(180deg, rgba(16, 10, 7, 0.72), rgba(22, 13, 9, 0.78)),
+    url("/images/bg/bg-pane-dirt-dark.jpg");
+  background-size: 512px auto;
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* Modern native customizable <select> with clean progressive fallback */
+select.\+wow-select {
+  width: 100%;
+  min-height: 46px;
+  padding: 0.6rem 2.4rem 0.6rem 0.9rem;
+  background-color: rgba(10, 7, 5, 0.78);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23f8b700' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.85rem center;
+  border: 1px solid var(--color-border);
+  color: var(--color-text-white);
+  font-family: var(--font-family-fq);
+  font-size: 0.96rem;
+  line-height: 1.3;
+  cursor: pointer;
+  appearance: none;
+  transition:
+    border-color 180ms var(--ease-out-expo),
+    background-color 180ms var(--ease-out-expo),
+    box-shadow 180ms var(--ease-out-expo);
+}
+
+select.\+wow-select:hover,
+select.\+wow-select:focus-visible {
+  border-color: var(--color-text-accent);
+  background-color: rgba(16, 10, 7, 0.92);
+  box-shadow: 0 0 0 1px hsla(44, 100%, 49%, 0.25);
+}
+
+select.\+wow-select option {
+  background-color: #1c120d;
+  color: var(--color-text-primary);
+}
+
+@supports (appearance: base-select) {
+  select.\+wow-select,
+  select.\+wow-select::picker(select) {
+    appearance: base-select;
+  }
+
+  select.\+wow-select {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.6rem 0.95rem;
+    background-image:
+      linear-gradient(180deg, rgba(24, 15, 10, 0.88), rgba(12, 8, 6, 0.94)),
+      url("/images/bg/bg-pane-dirt-dark.jpg");
+    background-size: 320px auto;
+    background-position: center;
+    background-repeat: repeat;
+  }
+
+  select.\+wow-select::picker-icon {
+    color: var(--color-text-accent);
+    transition: rotate 200ms var(--ease-out-expo);
+  }
+
+  select.\+wow-select:open {
+    border-color: var(--color-text-accent);
+    box-shadow: 0 0 0 1px hsla(44, 100%, 49%, 0.38);
+  }
+
+  select.\+wow-select:open::picker-icon {
+    rotate: 180deg;
+  }
+
+  select.\+wow-select::picker(select) {
+    margin-block-start: 0.4rem;
+    padding: 0.4rem;
+    min-width: anchor-size(width);
+    border: 2px solid var(--color-border);
+    outline: 1px solid hsla(44, 100%, 49%, 0.35);
+    background-color: var(--color-bg-surface-1);
+    background-image:
+      linear-gradient(180deg, rgba(22, 13, 9, 0.94), rgba(12, 8, 6, 0.98)),
+      url("/images/bg/bg-pane-dirt-dark.jpg");
+    background-size: 360px auto;
+    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.88);
+    color: var(--color-text-primary);
+    opacity: 0;
+    transform: translateY(-6px);
+    transition:
+      opacity 180ms var(--ease-out-expo),
+      transform 180ms var(--ease-out-expo),
+      display 180ms allow-discrete,
+      overlay 180ms allow-discrete;
+  }
+
+  select.\+wow-select::picker(select):popover-open {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @starting-style {
+    select.\+wow-select::picker(select):popover-open {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+
+  select.\+wow-select option {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.65rem 0.9rem;
+    background: transparent;
+    color: var(--color-text-primary);
+    cursor: pointer;
+    transition:
+      background-color 140ms var(--ease-out-expo),
+      color 140ms var(--ease-out-expo);
+  }
+
+  select.\+wow-select option:hover,
+  select.\+wow-select option:focus-visible {
+    background-color: rgba(170, 36, 9, 0.45);
+    color: var(--color-text-white);
+  }
+
+  select.\+wow-select option:checked {
+    background: linear-gradient(180deg, rgba(170, 36, 9, 0.85), rgba(118, 21, 0, 0.92));
+    color: var(--color-text-accent);
+    font-weight: 700;
+  }
+
+  select.\+wow-select option::checkmark {
+    content: "✦";
+    color: var(--color-text-accent);
+    font-size: 0.8rem;
+  }
+}
+
+/* Lightweight compositor-only desktop scroll progress bar */
+.scroll-progress {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) and (min-width: 1024px) {
+  @supports (animation-timeline: scroll()) {
+    .scroll-progress {
+      display: block;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      z-index: 60;
+      pointer-events: none;
+      background: linear-gradient(90deg, #aa2409 0%, #ffa800 65%, #ffe18f 100%);
+      transform-origin: left center;
+      transform: scaleX(0);
+      will-change: transform;
+      animation: page-scroll-progress linear both;
+      animation-timeline: scroll(root);
+    }
+
+    @keyframes page-scroll-progress {
+      from {
+        transform: scaleX(0);
+      }
+      to {
+        transform: scaleX(1);
+      }
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

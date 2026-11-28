@@ -1,0 +1,530 @@
+---
+import Card from "@/components/partial/Card.astro";
+import type { TourGalleryPhoto } from "@/data/tours";
+import { getUi, type Locale } from "@/i18n/ui";
+
+interface Props {
+  photos: TourGalleryPhoto[];
+  locationName: string;
+  lang?: Locale;
+}
+
+const { photos, locationName, lang = "en" } = Astro.props;
+const t = getUi(lang).tourDetail;
+
+const dialogId = "location-gallery-dialog";
+const galleryConfig = {
+  photos,
+  dialogId,
+};
+
+const tileButtonClasses =
+  "_tile w-full text-left flex flex-col cursor-pointer";
+const headerBarClasses =
+  "_dialog-header flex items-start justify-between gap-4 pb-4 border-b";
+const thumbButtonClasses =
+  "_thumb relative overflow-hidden cursor-pointer";
+---
+
+<div
+  class="location-gallery w-full"
+  x-data={`locationGallery(${JSON.stringify(galleryConfig)})`}
+  data-cmp="LocationGallery"
+>
+  <div class="_grid">
+    {
+      photos.map((photo, index) => (
+        <Card variant="default" style="--card-pad: 0px;">
+          <button
+            type="button"
+            class={tileButtonClasses}
+            aria-label={`${t.galleryOpenAria} ${photo.title}`}
+            x-on:click={`open(${index})`}
+          >
+            <div class="_media">
+              <img
+                src={photo.src}
+                alt={`${photo.title} — ${locationName}`}
+                class="_img"
+                loading="lazy"
+                decoding="async"
+              />
+              <span class="_tag">{photo.tag}</span>
+              <span class="_zoom-hint" aria-hidden="true">
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+                <span>{t.galleryViewLabel}</span>
+              </span>
+            </div>
+
+            <div class="_meta">
+              <div class="flex items-baseline justify-between gap-3">
+                <h3 class="_title">{photo.title}</h3>
+                <span class="_index +tabular">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+              </div>
+              <p class="_caption">{photo.caption}</p>
+            </div>
+          </button>
+        </Card>
+      ))
+    }
+  </div>
+
+  <dialog
+    id={dialogId}
+    class="_lightbox"
+    aria-labelledby="gallery-lightbox-title"
+    x-on:click="if ($event.target === $el) close()"
+    x-on:keydown.arrow-left.prevent="prev()"
+    x-on:keydown.arrow-right.prevent="next()"
+  >
+    <div class="_dialog-frame">
+      <div class={headerBarClasses}>
+        <div class="flex flex-col gap-1 min-w-0">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span class="_dialog-tag" x-text="activePhoto.tag"></span>
+            <span class="_counter +tabular" x-text="counterLabel"></span>
+          </div>
+          <h3
+            id="gallery-lightbox-title"
+            class="_dialog-title"
+            x-text="activePhoto.title"
+          >
+          </h3>
+        </div>
+
+        <button
+          type="button"
+          class="_icon-btn inline-flex items-center justify-center shrink-0"
+          aria-label={t.galleryCloseAria}
+          x-on:click="close()"
+        >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M6 6l12 12M18 6L6 18"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+            />
+          </svg>
+        </button>
+      </div>
+
+      <div class="_stage">
+        <button
+          type="button"
+          class="_nav-btn is-prev"
+          aria-label={t.galleryPrevAria}
+          x-on:click="prev()"
+        >
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M15 18l-6-6 6-6"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
+
+        <div class="_stage-frame">
+          <img
+            class="_stage-img"
+            x-bind:src="activePhoto.src"
+            x-bind:alt="activePhoto.title"
+          />
+        </div>
+
+        <button
+          type="button"
+          class="_nav-btn is-next"
+          aria-label={t.galleryNextAria}
+          x-on:click="next()"
+        >
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M9 18l6-6-6-6"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
+      </div>
+
+      <p class="_dialog-caption +typo-body" x-text="activePhoto.caption"></p>
+
+      <div class="_thumbs">
+        {
+          photos.map((photo, index) => (
+            <button
+              type="button"
+              class={thumbButtonClasses}
+              aria-label={`${photo.title}`}
+              x-bind:class={`activeIndex === ${index} ? 'is-active' : ''`}
+              x-bind:aria-current={`activeIndex === ${index} ? 'true' : 'false'`}
+              x-on:click={`select(${index})`}
+            >
+              <img
+                src={photo.src}
+                alt={photo.title}
+                class="_thumb-img"
+                loading="lazy"
+              />
+            </button>
+          ))
+        }
+      </div>
+    </div>
+  </dialog>
+</div>
+
+<style>
+  .location-gallery {
+    & ._grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(2rem, 3.5vw, 2.75rem);
+
+      @media (width < 768px) {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2rem;
+      }
+    }
+
+    & ._tile {
+      height: 100%;
+      padding: 0;
+      border: none;
+      background: transparent;
+      color: inherit;
+
+      &:hover ._img {
+        transform: scale(1.045);
+      }
+
+      &:hover ._zoom-hint {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--color-text-accent);
+        outline-offset: 4px;
+      }
+    }
+
+    & ._media {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      background: var(--color-bg-surface-1);
+      border-bottom: 1px solid var(--color-line);
+    }
+
+    & ._img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 420ms var(--ease-out-expo);
+    }
+
+    & ._tag {
+      position: absolute;
+      top: 0.85rem;
+      left: 0.85rem;
+      z-index: 1;
+      padding: 0.25rem 0.65rem;
+      background: rgba(12, 8, 5, 0.86);
+      border: 1px solid var(--color-border);
+      color: var(--color-text-accent);
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    & ._zoom-hint {
+      position: absolute;
+      right: 0.85rem;
+      bottom: 0.85rem;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.35rem 0.7rem;
+      background: rgba(12, 8, 5, 0.88);
+      border: 1px solid var(--color-text-accent);
+      color: var(--color-text-white);
+      font-size: 0.78rem;
+      letter-spacing: 0.03em;
+      opacity: 0;
+      transform: translateY(4px);
+      transition:
+        opacity 220ms var(--ease-out-expo),
+        transform 220ms var(--ease-out-expo);
+
+      @media (hover: none) {
+        opacity: 0.92;
+        transform: translateY(0);
+      }
+    }
+
+    & ._meta {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      gap: 0.5rem;
+      padding: clamp(1.15rem, 2.2vw, 1.5rem);
+    }
+
+    & ._title {
+      font-family: var(--font-family-fk);
+      font-size: clamp(1.18rem, 1.65vw, 1.42rem);
+      line-height: 1.25;
+      color: var(--color-text-white);
+    }
+
+    & ._index {
+      font-size: 0.82rem;
+      color: var(--color-text-accent);
+      opacity: 0.8;
+    }
+
+    & ._caption {
+      font-size: 0.94rem;
+      line-height: 1.55;
+      color: var(--color-text-secondary);
+    }
+
+    & ._lightbox {
+      margin: auto;
+      padding: 0;
+      width: min(1020px, 94vw);
+      max-height: 92dvh;
+      overflow: visible;
+      border: none;
+      background: transparent;
+      color: var(--color-text-primary);
+      opacity: 1;
+      transform: translateY(0);
+      transition:
+        opacity 180ms var(--ease-out-expo),
+        transform 180ms var(--ease-out-expo),
+        display 180ms allow-discrete;
+
+      &::backdrop {
+        background-color: rgba(0, 0, 0, 0.86);
+        backdrop-filter: blur(8px);
+      }
+    }
+
+    & ._dialog-frame {
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+      max-height: 92dvh;
+      overflow-y: auto;
+      padding: clamp(1.25rem, 2.8vw, 2rem);
+      background-color: var(--color-bg-surface-1);
+      background-image:
+        linear-gradient(180deg, rgba(20, 12, 8, 0.84), rgba(14, 9, 6, 0.95)),
+        url("/images/bg/bg-pane-dirt-dark.jpg");
+      border: 2px solid var(--color-border);
+      box-shadow:
+        inset 0 0 0 1px hsla(44, 100%, 49%, 0.28),
+        0 28px 72px rgba(0, 0, 0, 0.88);
+    }
+
+    & ._dialog-header {
+      border-color: var(--color-line);
+    }
+
+    & ._dialog-tag {
+      padding: 0.2rem 0.55rem;
+      background: rgba(0, 0, 0, 0.5);
+      border: 1px solid var(--color-border);
+      color: var(--color-text-accent);
+      font-size: 0.76rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    & ._counter {
+      font-size: 0.86rem;
+      color: var(--color-text-secondary);
+    }
+
+    & ._dialog-title {
+      font-family: var(--font-family-fk);
+      font-size: clamp(1.35rem, 2.4vw, 1.85rem);
+      line-height: 1.2;
+      color: var(--color-text-white);
+    }
+
+    & ._icon-btn {
+      width: 40px;
+      height: 40px;
+      border: 1px solid var(--color-border);
+      background: rgba(0, 0, 0, 0.45);
+      color: var(--color-text-accent);
+      cursor: pointer;
+
+      &:hover {
+        color: var(--color-text-white);
+        border-color: var(--color-text-accent);
+      }
+    }
+
+    & ._stage {
+      position: relative;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 0.85rem;
+
+      @media (width < 640px) {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    & ._stage-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      background: rgba(0, 0, 0, 0.65);
+      border: 1px solid var(--color-border);
+    }
+
+    & ._stage-img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    & ._nav-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      height: 42px;
+      border: 1px solid var(--color-border);
+      background: rgba(12, 8, 5, 0.82);
+      color: var(--color-text-accent);
+      cursor: pointer;
+      transition:
+        border-color 180ms var(--ease-out-expo),
+        color 180ms var(--ease-out-expo),
+        background-color 180ms var(--ease-out-expo);
+
+      &:hover {
+        border-color: var(--color-text-accent);
+        color: var(--color-text-white);
+        background: rgba(152, 29, 7, 0.72);
+      }
+
+      @media (width < 640px) {
+        position: absolute;
+        top: 50%;
+        z-index: 2;
+        transform: translateY(-50%);
+
+        &.is-prev {
+          left: 0.5rem;
+        }
+
+        &.is-next {
+          right: 0.5rem;
+        }
+      }
+    }
+
+    & ._dialog-caption {
+      color: var(--color-text-primary);
+      text-align: center;
+      max-width: 68ch;
+      margin-inline: auto;
+    }
+
+    & ._thumbs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.75rem;
+      padding-top: 0.25rem;
+    }
+
+    & ._thumb {
+      padding: 0;
+      aspect-ratio: 16 / 9;
+      border: 2px solid var(--color-line);
+      background: rgba(0, 0, 0, 0.5);
+      opacity: 0.58;
+      transition:
+        opacity 180ms var(--ease-out-expo),
+        border-color 180ms var(--ease-out-expo);
+
+      &:hover {
+        opacity: 0.9;
+        border-color: var(--color-border);
+      }
+
+      &.is-active {
+        opacity: 1;
+        border-color: var(--color-text-accent);
+        box-shadow: 0 0 14px hsla(44, 100%, 49%, 0.35);
+      }
+    }
+
+    & ._thumb-img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  @starting-style {
+    .location-gallery ._lightbox[open] {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+</style>

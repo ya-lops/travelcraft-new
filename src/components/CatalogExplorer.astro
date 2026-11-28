@@ -1,0 +1,258 @@
+---
+import type { Tour } from "@/data/tours";
+import { getContinentFilters, getStyleFilters } from "@/data/localized";
+import { getUi, localizeHref, type Locale } from "@/i18n/ui";
+import Card from "@/components/partial/Card.astro";
+import Button from "@/components/partial/Button.astro";
+import TrendTourCard from "@/components/TrendTourCard.astro";
+
+interface Props {
+  tours: Tour[];
+  initialContinent?: string;
+  lang?: Locale;
+}
+
+const { tours, initialContinent = "all", lang = "en" } = Astro.props;
+const t = getUi(lang);
+const continentFilters = getContinentFilters(lang);
+const styleFilters = getStyleFilters(lang);
+const partialBaseUrl = localizeHref("/partials/tours", lang);
+---
+
+<div
+  id="tour-catalog"
+  class="catalog-explorer w-full flex flex-col gap-12"
+  x-data={`catalogExplorer({ initialContinent: '${initialContinent}', partialBaseUrl: '${partialBaseUrl}' })`}
+  x-bind:class="{ 'is-loading': loading }"
+  x-on:htmx:before-request.window="if ($event.detail?.target?.id === 'tour-catalog-results') loading = true"
+  x-on:htmx:after-swap.window="if ($event.detail?.target?.id === 'tour-catalog-results') onAfterSwap()"
+  data-cmp="CatalogExplorer"
+>
+  <Card variant="default">
+    <div class="flex flex-col gap-6">
+      <div
+        class="flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+      >
+        <div
+          class="_tabs flex flex-wrap items-center gap-2"
+          role="tablist"
+          aria-label={t.catalog.regionTabsAria}
+        >
+          {
+            continentFilters.map((region) => (
+              <button
+                type="button"
+                role="tab"
+                class="_tab whitespace-nowrap shrink-0"
+                hx-get={`${partialBaseUrl}/${region.key}`}
+                hx-target="#tour-catalog-results"
+                hx-swap="innerHTML"
+                x-bind:class={`{ 'is-active': continent === '${region.key}' }`}
+                x-bind:aria-selected={`continent === '${region.key}'`}
+                x-on:click={`continent = '${region.key}'`}
+              >
+                {region.label}
+              </button>
+            ))
+          }
+        </div>
+
+        <p class="_count +tabular whitespace-nowrap shrink-0">
+          {t.catalog.showingPrefix}{" "}
+          <strong x-text="visibleCount">{tours.length}</strong>{" "}
+          {t.catalog.showingSuffix}
+        </p>
+      </div>
+
+      <div class="_controls">
+        <div class="flex flex-col gap-1">
+          <label for="cat-search" class="_label">{t.catalog.searchLabel}</label>
+          <input
+            id="cat-search"
+            type="search"
+            class="_field"
+            placeholder={t.catalog.searchPlaceholder}
+            x-model="search"
+            x-on:input.debounce.150ms="applyClientFilters()"
+          />
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label for="cat-style" class="_label">{t.catalog.styleLabel}</label>
+          <select
+            id="cat-style"
+            class="+wow-select"
+            x-model="style"
+            x-on:change="applyClientFilters()"
+          >
+            {
+              styleFilters.map((st) => (
+                <option value={st.key}>{st.label}</option>
+              ))
+            }
+          </select>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label for="cat-sort" class="_label">{t.catalog.sortLabel}</label>
+          <select
+            id="cat-sort"
+            class="+wow-select"
+            x-model="sort"
+            x-on:change="applyClientFilters()"
+          >
+            <option value="featured">{t.catalog.sortFeatured}</option>
+            <option value="price-asc">{t.catalog.sortPriceAsc}</option>
+            <option value="price-desc">{t.catalog.sortPriceDesc}</option>
+            <option value="rating-desc">{t.catalog.sortRatingDesc}</option>
+          </select>
+        </div>
+
+        <div class="flex items-end">
+          <Button
+            size="s"
+            variant="outline"
+            class="w-full"
+            x-on:click="resetFilters()"
+          >
+            {t.catalog.reset}
+          </Button>
+        </div>
+      </div>
+    </div>
+  </Card>
+
+  <div id="tour-catalog-results" class="_grid">
+    {
+      tours.map((tour, index) => (
+        <div
+          class="_item"
+          data-tour-item=""
+          data-style={tour.style}
+          data-price={tour.priceGold}
+          data-rating={tour.rating}
+          data-name={tour.name}
+          data-region={`${tour.continent} ${tour.regionLabel}`}
+          data-order={index}
+        >
+          <Card variant="tour" class="h-full">
+            <TrendTourCard tour={tour} lang={lang} />
+          </Card>
+        </div>
+      ))
+    }
+  </div>
+
+  <div x-show="visibleCount === 0 && !loading" x-cloak>
+    <Card variant="default">
+      <div class="flex flex-col items-center text-center gap-4 py-6">
+        <h3 class="+typo-h3">{t.catalog.emptyTitle}</h3>
+        <p class="+typo-body max-w-md">{t.catalog.emptyBody}</p>
+        <Button size="s" variant="primary" x-on:click="resetFilters()">
+          {t.catalog.showAll}
+        </Button>
+      </div>
+    </Card>
+  </div>
+</div>
+
+<style>
+  .catalog-explorer {
+    &.is-loading ._grid {
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    & ._tab {
+      min-height: 40px;
+      padding: 0.45rem 1.05rem;
+      border: 1px solid var(--color-border);
+      background: rgba(0, 0, 0, 0.45);
+      color: var(--color-text-primary);
+      font-family: var(--font-family-fq);
+      font-size: 0.9375rem;
+      cursor: pointer;
+      transition:
+        background 180ms var(--ease-out-expo),
+        color 180ms var(--ease-out-expo),
+        border-color 180ms var(--ease-out-expo);
+
+      &:hover {
+        border-color: var(--color-text-accent);
+        color: var(--color-text-accent);
+      }
+
+      &.is-active {
+        background: linear-gradient(180deg, #aa2409 0%, #761500 100%);
+        border-image: linear-gradient(#f94119, #f83c00, #f94119) 1;
+        color: var(--color-text-white);
+        text-shadow: 1px 1px 2px #000;
+      }
+    }
+
+    & ._count {
+      color: var(--color-text-secondary);
+      font-size: 0.95rem;
+
+      & strong {
+        color: var(--color-text-accent);
+      }
+    }
+
+    & ._controls {
+      display: grid;
+      grid-template-columns:
+        minmax(0, 1.35fr)
+        minmax(0, 1fr)
+        minmax(0, 1fr)
+        auto;
+      gap: 1.25rem;
+      align-items: end;
+
+      @media (width < 880px) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      @media (width < 540px) {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    & ._label {
+      font-size: 0.875rem;
+      color: var(--color-text-accent);
+    }
+
+    & ._field {
+      width: 100%;
+      min-height: 46px;
+      padding: 0.55rem 0.9rem;
+      background: rgba(10, 7, 5, 0.78);
+      border: 1px solid var(--color-border);
+      color: var(--color-text-white);
+      font-size: 0.96rem;
+
+      &::placeholder {
+        color: var(--color-text-tertiary);
+      }
+    }
+
+    & ._grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(4.25rem, 6vw, 5.5rem) clamp(3.25rem, 4.8vw, 4.5rem);
+      padding: 1.5rem 1.25rem;
+      transition: opacity 180ms var(--ease-out-expo);
+
+      @media (width < 900px) {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 3.75rem;
+        padding: 0.85rem 0.65rem;
+      }
+    }
+
+    & ._item {
+      height: 100%;
+    }
+  }
+</style>

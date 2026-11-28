@@ -1,0 +1,205 @@
+---
+import Button from "./partial/Button.astro";
+import Currency from "./partial/Currency.astro";
+import type { Tour } from "@/data/tours";
+import {
+  formatDays,
+  formatGold,
+  getUi,
+  localizeHref,
+  type Locale,
+} from "@/i18n/ui";
+
+interface Props {
+  tour: Tour;
+  lang?: Locale;
+}
+
+const { tour, lang = "en" } = Astro.props;
+const t = getUi(lang);
+const tourHref = localizeHref(`/tours/${tour.slug}`, lang);
+---
+
+<article class="tour-card" data-cmp="TrendTourCard">
+  <a href={tourHref} class="_image">
+    <img
+      src={tour.image}
+      alt={`${tour.name} — ${t.tourCard.landscapeSuffix}`}
+      loading="lazy"
+      referrerpolicy="no-referrer"
+    />
+  </a>
+
+  <div class="_zone">
+    <h3 class="_name">
+      <a href={tourHref}>{tour.name}</a>
+    </h3>
+    <div class="_location">{tour.continent}</div>
+  </div>
+
+  <div class="_info">
+    <div class="_meta">
+      <div class="_rating +tabular">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="16"
+          height="16"
+          viewBox="0 0 36 36"
+          aria-hidden="true"
+        >
+          <path
+            fill="#ffac33"
+            d="M27.287 34.627c-.404 0-.806-.124-1.152-.371L18 28.422l-8.135 5.834a1.97 1.97 0 0 1-2.312-.008a1.971 1.971 0 0 1-.721-2.194l3.034-9.792l-8.062-5.681a1.98 1.98 0 0 1-.708-2.203a1.978 1.978 0 0 1 1.866-1.363L12.947 13l3.179-9.549a1.976 1.976 0 0 1 3.749 0L23 13l10.036.015a1.975 1.975 0 0 1 1.159 3.566l-8.062 5.681l3.034 9.792a1.97 1.97 0 0 1-.72 2.194a1.957 1.957 0 0 1-1.16.379"
+          ></path>
+        </svg>
+        <span>{tour.rating.toFixed(1)}</span>
+      </div>
+      <span aria-hidden="true">·</span>
+      <span class="+tabular">{formatDays(tour.durationDays, lang)}</span>
+      <span aria-hidden="true">·</span>
+      <span>{tour.factionSafety}</span>
+    </div>
+
+    <p class="_text +typo-body">{tour.summary}</p>
+
+    <div class="_actions">
+      <div class="_price">
+        <span class="_price-label">{t.tourCard.startsFrom}</span>
+        <Currency value={formatGold(tour.priceGold, lang)} />
+      </div>
+
+      <div class="_buttons flex flex-wrap items-center gap-2.5">
+        <Button size="s" variant="outline" href={tourHref}>
+          {t.tourCard.details}
+        </Button>
+        <Button size="s" variant="primary" data-book-trigger={tour.slug}>
+          {t.tourCard.book}
+        </Button>
+      </div>
+    </div>
+  </div>
+</article>
+
+<style>
+  .tour-card {
+    container-name: tour-card;
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    height: 100%;
+    width: 100%;
+
+    & ._image {
+      display: block;
+      aspect-ratio: 16 / 9;
+      overflow: clip;
+      border: 1px solid var(--color-border);
+
+      & img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 280ms var(--ease-out-expo);
+      }
+
+      &:hover img {
+        transform: scale(1.04);
+      }
+    }
+
+    & ._zone {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.25rem;
+    }
+
+    & ._name {
+      font-family: var(--font-family-fk);
+      font-size: clamp(1.65rem, 5cqw, 2.5rem);
+      line-height: 1.12;
+      color: var(--color-text-white);
+
+      & a {
+        color: inherit;
+        text-decoration: none;
+
+        &:hover {
+          color: var(--color-text-accent);
+        }
+      }
+    }
+
+    & ._location {
+      color: var(--color-text-accent);
+      font-size: 0.95rem;
+    }
+
+    & ._info {
+      flex: 1;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      gap: 1.15rem;
+    }
+
+    & ._meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem;
+      color: var(--color-text-secondary);
+      font-size: 0.92rem;
+    }
+
+    & ._rating {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      color: var(--color-text-white);
+      font-weight: 700;
+    }
+
+    & ._text {
+      font-size: 0.98rem;
+    }
+
+    & ._actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1.1rem;
+      padding-top: 1.15rem;
+      border-top: 1px solid var(--color-line);
+    }
+
+    & ._price {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 1rem;
+    }
+
+    & ._price-label {
+      color: var(--color-text-secondary);
+      font-size: 0.9rem;
+    }
+
+    @container tour-card (width < 360px) {
+      & ._zone {
+        flex-direction: column;
+      }
+
+      & ._actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      & ._buttons {
+        justify-content: space-between;
+      }
+    }
+  }
+</style>

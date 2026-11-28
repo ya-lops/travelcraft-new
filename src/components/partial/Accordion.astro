@@ -1,0 +1,127 @@
+---
+import type { FaqItem } from "@/data/faq";
+
+interface Props {
+  data: FaqItem[];
+}
+
+const { data } = Astro.props;
+---
+
+<div class="accordion w-full" data-cmp="Accordion">
+  {
+    data.map((item, index) => (
+      <details class="_item" name="travelcraft-faq" open={index === 0}>
+        <summary class="_title">
+          <span>{item.question}</span>
+          <span class="_marker" aria-hidden="true"></span>
+        </summary>
+        <div class="_content">
+          <div class="_inner +typo-body">{item.answer}</div>
+        </div>
+      </details>
+    ))
+  }
+</div>
+
+<style>
+  .accordion {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: clamp(1.5rem, 2.5vw, 2.25rem);
+
+    @media (width < 840px) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    & ._item {
+      border: 2px solid var(--color-border);
+      background-color: var(--color-bg-surface-1);
+      background-image:
+        linear-gradient(180deg, rgba(20, 12, 8, 0.78), rgba(14, 9, 6, 0.88)),
+        url("/images/bg/bg-pane-dirt-dark.jpg");
+      background-size: 380px auto;
+      transition: border-color 180ms var(--ease-out-expo);
+
+      &:hover,
+      &[open] {
+        border-image: linear-gradient(#f94119, #f83c00, #f94119) 1;
+      }
+    }
+
+    & ._title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.25rem;
+      padding: 1.45rem 1.7rem;
+      list-style: none;
+      cursor: pointer;
+      user-select: none;
+      font-family: var(--font-family-fk);
+      color: var(--color-text-accent);
+      font-size: clamp(1.15rem, 1.5vw, 1.4rem);
+      line-height: 1.28;
+      transition:
+        background-color 180ms var(--ease-out-expo),
+        color 180ms var(--ease-out-expo);
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+    }
+
+    & ._item[open] ._title {
+      background: linear-gradient(180deg, #981d07 0%, var(--color-button-primary-bg) 100%);
+      color: var(--color-text-white);
+      text-shadow: 1px 1px 2px #000;
+    }
+
+    & ._inner {
+      padding: 1.45rem 1.7rem;
+      font-size: 0.98rem;
+    }
+
+    & ._marker {
+      flex-shrink: 0;
+      font-family: var(--font-family-fq);
+      font-size: 1.35rem;
+      line-height: 1;
+      color: var(--color-text-accent);
+
+      &::before {
+        content: "+";
+      }
+    }
+
+    & ._item[open] ._marker {
+      color: var(--color-text-white);
+
+      &::before {
+        content: "−";
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) and (min-width: 1024px) {
+    @supports (animation-timeline: view()) {
+      .accordion ._item {
+        animation: faq-rise linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 22%;
+      }
+
+      @keyframes faq-rise {
+        from {
+          opacity: 0.15;
+          transform: translateY(18px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    }
+  }
+</style>
