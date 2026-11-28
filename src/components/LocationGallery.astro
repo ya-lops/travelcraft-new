@@ -342,14 +342,30 @@ const thumbButtonClasses =
       border: none;
       background: transparent;
       color: var(--color-text-primary);
-      opacity: 1;
-      transform: translateY(0);
+      opacity: 0;
+      transform: translateY(16px) scale(0.97);
       transition:
-        opacity 180ms var(--ease-out-expo),
-        transform 180ms var(--ease-out-expo),
-        display 180ms allow-discrete;
+        opacity 240ms var(--ease-out-expo),
+        transform 240ms var(--ease-out-expo),
+        overlay 240ms allow-discrete,
+        display 240ms allow-discrete;
+
+      &[open] {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
 
       &::backdrop {
+        background-color: rgba(0, 0, 0, 0);
+        backdrop-filter: blur(0px);
+        transition:
+          background-color 240ms var(--ease-out-expo),
+          backdrop-filter 240ms var(--ease-out-expo),
+          overlay 240ms allow-discrete,
+          display 240ms allow-discrete;
+      }
+
+      &[open]::backdrop {
         background-color: rgba(0, 0, 0, 0.86);
         backdrop-filter: blur(8px);
       }
@@ -361,6 +377,7 @@ const thumbButtonClasses =
       gap: 1.15rem;
       max-height: 92dvh;
       overflow-y: auto;
+      overscroll-behavior: contain;
       padding: clamp(1.25rem, 2.8vw, 2rem);
       background-color: var(--color-bg-surface-1);
       background-image:
@@ -524,7 +541,12 @@ const thumbButtonClasses =
   @starting-style {
     .location-gallery ._lightbox[open] {
       opacity: 0;
-      transform: translateY(12px);
+      transform: translateY(16px) scale(0.97);
+    }
+
+    .location-gallery ._lightbox[open]::backdrop {
+      background-color: rgba(0, 0, 0, 0);
+      backdrop-filter: blur(0px);
     }
   }
 </style>

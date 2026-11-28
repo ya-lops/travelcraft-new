@@ -150,8 +150,18 @@ html {
   color: var(--color-text-primary);
   font-family: var(--font-family-fq);
   scroll-behavior: smooth;
+  scrollbar-gutter: stable;
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
+}
+
+html:has(dialog[open]),
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+
+dialog {
+  overscroll-behavior: contain;
 }
 
 body {
@@ -337,8 +347,8 @@ select.\+wow-select option {
     background-size: 360px auto;
     box-shadow: 0 20px 48px rgba(0, 0, 0, 0.88);
     color: var(--color-text-primary);
-    opacity: 0;
-    transform: translateY(-6px);
+    opacity: 1;
+    transform: translateY(0);
     transition:
       opacity 180ms var(--ease-out-expo),
       transform 180ms var(--ease-out-expo),
@@ -346,13 +356,13 @@ select.\+wow-select option {
       overlay 180ms allow-discrete;
   }
 
-  select.\+wow-select::picker(select):popover-open {
+  select.\+wow-select:open::picker(select) {
     opacity: 1;
     transform: translateY(0);
   }
 
   @starting-style {
-    select.\+wow-select::picker(select):popover-open {
+    select.\+wow-select:open::picker(select) {
       opacity: 0;
       transform: translateY(-6px);
     }

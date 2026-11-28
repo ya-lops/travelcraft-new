@@ -323,8 +323,31 @@ const innerClasses = "_inner flex items-center justify-between gap-6";
         linear-gradient(180deg, rgba(20, 12, 8, 0.82), rgba(14, 9, 6, 0.92)),
         url("/images/bg/bg-pane-dirt-dark.jpg");
       color: var(--color-text-primary);
+      opacity: 0;
+      transform: translateX(100%);
+      overscroll-behavior: contain;
+      transition:
+        opacity 240ms var(--ease-out-expo),
+        transform 260ms var(--ease-out-expo),
+        overlay 260ms allow-discrete,
+        display 260ms allow-discrete;
+
+      &[open] {
+        opacity: 1;
+        transform: translateX(0);
+      }
 
       &::backdrop {
+        background-color: rgba(0, 0, 0, 0);
+        backdrop-filter: blur(0px);
+        transition:
+          background-color 240ms var(--ease-out-expo),
+          backdrop-filter 240ms var(--ease-out-expo),
+          overlay 260ms allow-discrete,
+          display 260ms allow-discrete;
+      }
+
+      &[open]::backdrop {
         background-color: rgba(0, 0, 0, 0.72);
         backdrop-filter: blur(4px);
       }
@@ -349,6 +372,18 @@ const innerClasses = "_inner flex items-center justify-between gap-6";
         color: var(--color-text-white);
         background: rgba(152, 29, 7, 0.32);
       }
+    }
+  }
+
+  @starting-style {
+    .navbar ._drawer[open] {
+      opacity: 0;
+      transform: translateX(100%);
+    }
+
+    .navbar ._drawer[open]::backdrop {
+      background-color: rgba(0, 0, 0, 0);
+      backdrop-filter: blur(0px);
     }
   }
 </style>

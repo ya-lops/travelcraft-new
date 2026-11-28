@@ -371,14 +371,30 @@ const modalConfig = {
     border: none;
     background: transparent;
     color: var(--color-text-primary);
-    opacity: 1;
-    transform: translateY(0);
+    opacity: 0;
+    transform: translateY(16px) scale(0.97);
     transition:
-      opacity 180ms var(--ease-out-expo),
-      transform 180ms var(--ease-out-expo),
-      display 180ms allow-discrete;
+      opacity 240ms var(--ease-out-expo),
+      transform 240ms var(--ease-out-expo),
+      overlay 240ms allow-discrete,
+      display 240ms allow-discrete;
+
+    &[open] {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
 
     &::backdrop {
+      background-color: rgba(0, 0, 0, 0);
+      backdrop-filter: blur(0px);
+      transition:
+        background-color 240ms var(--ease-out-expo),
+        backdrop-filter 240ms var(--ease-out-expo),
+        overlay 240ms allow-discrete,
+        display 240ms allow-discrete;
+    }
+
+    &[open]::backdrop {
       background-color: rgba(0, 0, 0, 0.8);
       backdrop-filter: blur(6px);
     }
@@ -387,6 +403,7 @@ const modalConfig = {
       position: relative;
       max-height: 90dvh;
       overflow-y: auto;
+      overscroll-behavior: contain;
       padding: clamp(1.75rem, 3.5vw, 2.5rem);
       background-color: var(--color-bg-surface-1);
       background-image:
@@ -525,7 +542,12 @@ const modalConfig = {
   @starting-style {
     .booking-dialog[open] {
       opacity: 0;
-      transform: translateY(12px);
+      transform: translateY(16px) scale(0.97);
+    }
+
+    .booking-dialog[open]::backdrop {
+      background-color: rgba(0, 0, 0, 0);
+      backdrop-filter: blur(0px);
     }
   }
 </style>
